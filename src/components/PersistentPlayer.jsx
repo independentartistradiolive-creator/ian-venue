@@ -1,8 +1,11 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { Play, Pause, Volume2, Radio } from 'lucide-react';
 import { useRadio } from '../context/RadioContext';
 
 export default function PersistentPlayer() {
+ const { pathname } = useLocation();
+ if (pathname === '/') return null;
   const { isPlaying, togglePlay, volume, setVolume, nowPlaying } = useRadio();
 
   return (
