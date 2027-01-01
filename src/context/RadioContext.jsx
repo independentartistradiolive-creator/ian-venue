@@ -7,11 +7,12 @@ export function RadioProvider({ children }) {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.85);
+  const [fireCount, setFireCount] = useState(0);
   const [nowPlaying, setNowPlaying] = useState({
+    songId: '',
     title: 'Independent Artist Radio — 24/7 Live Stage',
     artist: 'Global Independent Music',
-    art: '',
-    listeners: 0,
+    art: '/iar-logo.png',
     history: [],
   });
 
@@ -43,12 +44,20 @@ export function RadioProvider({ children }) {
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;
-        setNowPlaying({
-          title: data?.now_playing?.song?.title || 'Independent Artist Radio',
-          artist: data?.now_playing?.song?.artist || '24/7 Live Stream',
-          art: data?.now_playing?.song?.art || '',
-          listeners: data?.listeners?.current || 0,
-          history: (data?.song_history || []).slice(0, 6),
+        const song = data?.now_playing?.song || {};
+        const sid = song.id || song.title || 'default';
+        setNowPlaying((prev) => {
+          if (prev.songId !== sid) {
+            const saved = parseInt(localStorage.getItem(`iar_fire_${sid}`) || '0', 10);
+            setFireCount(saved);
+          }
+          return {
+            songId: sid,
+            title: song.title || 'Independent Artist Radio',
+            artist: song.artist || '24/7 Live Stream',
+            art: song.art || '/iar-logo.png',
+            history: (data?.song_history || []).slice(0, 6),
+          };
         });
       } catch {}
     }
@@ -59,6 +68,14 @@ export function RadioProvider({ children }) {
       clearInterval(id);
     };
   }, []);
+
+  const addFire = () => {
+    setFireCount((c) => {
+      const next = c + 1;
+      if (nowPlaying.songId) localStorage.setItem(`iar_fire_${nowPlaying.songId}`, String(next));
+      return next;
+    });
+  };
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -72,13 +89,11 @@ export function RadioProvider({ children }) {
   };
 
   const pauseRadioForMedia = () => {
-    if (audioRef.current && !audioRef.current.paused) {
-      audioRef.current.pause();
-    }
+    if (audioRef.current && !audioRef.current.paused) audioRef.current.pause();
   };
 
   return (
-    <RadioContext.Provider value={{ isPlaying, togglePlay, pauseRadioForMedia, volume, setVolume, nowPlaying }}>
+    <RadioContext.Provider value={{ isPlaying, togglePlay, pauseRadioForMedia, volume, setVolume, nowPlaying, fireCount, addFire }}>
       {children}
     </RadioContext.Provider>
   );

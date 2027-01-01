@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 body {
-  background: radial-gradient(circle at 18% 0%, rgba(255, 77, 28, 0.16), transparent 42%),
-              radial-gradient(circle at 85% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
-              #07090f;
+  background: radial-gradient(circle at 12% 0%, rgba(255, 59, 0, 0.24), transparent 38%),
+              radial-gradient(circle at 88% 4%, rgba(0, 210, 255, 0.22), transparent 38%),
+              #030408;
   min-height: 100vh;
+}
+
+.fire-ice-glow {
+  box-shadow: -14px 0 40px -10px rgba(255, 59, 0, 0.42), 14px 0 40px -10px rgba(0, 210, 255, 0.42);
+}
+
+.uncensored-glow {
+  box-shadow: 0 0 45px -8px rgba(220, 38, 38, 0.55);
 }
