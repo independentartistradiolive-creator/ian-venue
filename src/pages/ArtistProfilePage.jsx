@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ExternalLink, Music } from 'lucide-react';
 import { pb, getFileUrl } from '../lib/pb';

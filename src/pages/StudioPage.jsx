@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { pb } from '../lib/pb';
 
 export default function StudioPage() {

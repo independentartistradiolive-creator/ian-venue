@@ -1,4 +1,4 @@
-﻿import PocketBase from 'pocketbase';
+import PocketBase from 'pocketbase';
 
 const PB_SUB = 'api';
 const PB_DOM = 'independentartistradio.com';
