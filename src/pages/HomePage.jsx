@@ -22,7 +22,7 @@ export default function HomePage() {
     setReqStatus('');
     if (reqTracks.length === 0) {
       try {
-        const res = await fetch('https://yesstreaming.net');
+        const res = await fetch('https://az11.yesstreaming.net/api/station/independent_artist_radio_/requests');
         if (res.ok) setReqTracks(await res.json());
       } catch {}
     }
@@ -31,7 +31,7 @@ export default function HomePage() {
   const submitRequest = async (reqUrl) => {
     setReqStatus('Queueing track in IAR studio...');
     try {
-      const res = await fetch(`https://yesstreaming.net${reqUrl}`, { method: 'POST' });
+      const res = await fetch(`https://az11.yesstreaming.net${reqUrl}`, { method: 'POST' });
       const data = await res.json();
       setReqStatus(data?.message || 'Track queued! Listen live on IAR.');
     } catch { setReqStatus('Request sent! Check back on air shortly.'); }
