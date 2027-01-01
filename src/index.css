@@ -1,18 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-body {
-  background: radial-gradient(circle at 12% 0%, rgba(255, 59, 0, 0.24), transparent 38%),
-              radial-gradient(circle at 88% 4%, rgba(0, 210, 255, 0.22), transparent 38%),
-              #030408;
-  min-height: 100vh;
-}
-
-.fire-ice-glow {
-  box-shadow: -14px 0 40px -10px rgba(255, 59, 0, 0.42), 14px 0 40px -10px rgba(0, 210, 255, 0.42);
-}
-
-.uncensored-glow {
-  box-shadow: 0 0 45px -8px rgba(220, 38, 38, 0.55);
-}
+@keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+.animate-marquee { display: inline-flex; white-space: nowrap; animation: marqueeScroll 24s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
