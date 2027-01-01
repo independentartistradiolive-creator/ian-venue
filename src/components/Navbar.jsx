@@ -1,74 +1,68 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Radio, Users, Mic2, Flame, Download } from 'lucide-react';
+import { Crown, Download } from 'lucide-react';
 
 export default function Navbar() {
   const { pathname } = useLocation();
   const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => {
-    const handler = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    const fn = (e) => { e.preventDefault(); setInstallPrompt(e); };
+    window.addEventListener('beforeinstallprompt', fn);
+    return () => window.removeEventListener('beforeinstallprompt', fn);
   }, []);
 
   const handleInstall = async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      setInstallPrompt(null);
-    } else {
-      alert('To install IAR App: tap your browser menu (⋮ or Share) and select "Add to Home Screen" / "Install App".');
-    }
+    if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
+    else alert('Tap your browser menu (⋮ or Share) -> "Add to Home Screen" / "Install App".');
   };
 
-  const nav = [
-    { to: '/', label: 'Main Stage', icon: Radio },
-    { to: '/uncensored', label: 'Uncensored 18+', icon: Flame },
-    { to: '/artists', label: 'All Artists', icon: Users },
-    { to: '/studio', label: 'Artist Studio', icon: Mic2 },
+  const links = [
+    { to: '/', label: 'Main Stage' },
+    { to: '/artists', label: 'All Artists' },
+    { to: '/artists?view=worlds', label: 'Artist Worlds' },
+    { to: '/studio', label: 'Studio' },
+    { to: '/uncensored', label: 'Uncensored 18+' },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#030408]/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-3">
-          <img src="/iar-logo.png" alt="IAR Crowned Mic" className="h-10 w-10 rounded-xl object-contain ring-1 ring-white/20" />
+          <div className="relative flex items-center justify-center rounded-xl border border-amber-400/40 bg-gradient-to-r from-red-600/30 via-black to-cyan-500/30 px-2.5 py-1 shadow-[0_0_20px_rgba(255,80,0,0.4)]">
+            <Crown className="absolute -top-2.5 h-4 w-4 text-amber-400 drop-shadow" />
+            <span className="bg-gradient-to-r from-orange-400 via-white to-cyan-300 bg-clip-text text-lg font-black tracking-tighter text-transparent">IAR</span>
+          </div>
           <div>
-            <div className="text-sm font-black tracking-wider text-white">INDEPENDENT ARTIST RADIO</div>
-            <div className="text-[11px] font-semibold text-cyan-300">A Global Community • A Shared Frequency</div>
+            <div className="text-sm font-black tracking-[0.12em] text-white sm:text-base">INDEPENDENT ARTIST RADIO</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">A Global Community • A Shared Frequency</div>
           </div>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {nav.map(({ to, label, icon: Icon }) => {
-            const active = pathname === to;
+        <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {links.map(({ to, label }) => {
+            const active = pathname === to.split('?')[0] && !to.includes('?');
             return (
               <Link
-                key={to}
+                key={label}
                 to={to}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
                   active
-                    ? 'bg-gradient-to-r from-red-600 via-orange-500 to-cyan-400 text-black shadow-lg'
+                    ? 'border border-red-500/80 bg-gradient-to-r from-red-600/40 to-orange-500/30 text-white shadow-[0_0_18px_rgba(239,68,68,0.55)]'
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
+                {label}
               </Link>
             );
           })}
-          <button
-            onClick={handleInstall}
-            className="flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-200 transition hover:bg-cyan-500/25"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Install App</span>
+          <Link to="/studio?tab=pro" className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25">
+            <Crown className="h-3.5 w-3.5" /><span>Membership</span>
+          </Link>
+          <button onClick={handleInstall} className="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-200 hover:bg-cyan-500/25">
+            <Download className="h-3.5 w-3.5" /><span>App</span>
           </button>
-        </div>
+        </nav>
       </div>
     </header>
   );
