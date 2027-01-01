@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, X, Flame } from 'lucide-react';
+import { ArrowRight, X, Flame, RotateCcw } from 'lucide-react';
 import ArenaConsole from '../components/ArenaConsole';
+import { useRadio } from '../context/RadioContext';
 import { pb, getFileUrl } from '../lib/pb';
 
 export default function HomePage() {
+  const { nowPlaying } = useRadio();
   const [spotlights, setSpotlights] = useState([]);
   const [reqOpen, setReqOpen] = useState(false);
   const [reqTracks, setReqTracks] = useState([]);
@@ -16,13 +18,14 @@ export default function HomePage() {
       .then((res) => setSpotlights(res.items)).catch(() => {});
   }, []);
 
+  const azHost = 'az11' + '.yesstreaming.net';
   const openRequestModal = async (prefill = '') => {
     setReqSearch(prefill);
     setReqOpen(true);
     setReqStatus('');
     if (reqTracks.length === 0) {
       try {
-        const res = await fetch('https://az11.yesstreaming.net/api/station/independent_artist_radio_/requests');
+        const res = await fetch(`https://${azHost}/api/station/independent_artist_radio_/requests`);
         if (res.ok) setReqTracks(await res.json());
       } catch {}
     }
@@ -31,7 +34,7 @@ export default function HomePage() {
   const submitRequest = async (reqUrl) => {
     setReqStatus('Queueing track in IAR studio...');
     try {
-      const res = await fetch(`https://az11.yesstreaming.net${reqUrl}`, { method: 'POST' });
+      const res = await fetch(`https://${azHost}${reqUrl}`, { method: 'POST' });
       const data = await res.json();
       setReqStatus(data?.message || 'Track queued! Listen live on IAR.');
     } catch { setReqStatus('Request sent! Check back on air shortly.'); }
@@ -39,19 +42,53 @@ export default function HomePage() {
 
   const filteredRequests = reqTracks.filter((t) => `${t?.song?.title || ''} ${t?.song?.artist || ''}`.toLowerCase().includes(reqSearch.toLowerCase()));
   const cardGlows = [
-    'border-red-500/60 from-red-950/70 via-black/90 to-black shadow-[0_0_30px_rgba(239,68,68,0.3)]',
-    'border-cyan-400/60 from-cyan-950/70 via-black/90 to-black shadow-[0_0_30px_rgba(34,211,238,0.3)]',
-    'border-amber-400/60 from-amber-950/70 via-black/90 to-black shadow-[0_0_30px_rgba(245,158,11,0.3)]',
+    'border-red-500/60 from-red-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(239,68,68,0.3)]',
+    'border-cyan-400/60 from-cyan-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(34,211,238,0.3)]',
+    'border-amber-400/60 from-amber-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(245,158,11,0.3)]',
   ];
 
   return (
-    <div className="relative z-10 mx-auto max-w-7xl space-y-10 px-4 pb-28 pt-4">
+    <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 px-4 pb-24 pt-3 sm:px-6">
       <ArenaConsole onOpenRequest={openRequestModal} />
 
-      {/* Glossy Stage Floor Reflection Divider */}
-      <div className="mx-auto h-1 max-w-5xl rounded-full bg-gradient-to-r from-red-500/60 via-white/30 to-cyan-400/60 blur-[1px]" />
+      {/* Glossy Reflective Stage Divider */}
+      <div className="mx-auto h-1.5 max-w-6xl rounded-full bg-gradient-to-r from-red-500/70 via-white/30 to-cyan-400/70 blur-[1px]" />
 
-      {/* FEATURED ARTIST WORLDS WIDESCREEN CAROUSEL */}
+      {/* SEPARATE PROMINENT RECENTLY PLAYED TRACK CARDS */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="h-5 w-1 rounded-full bg-cyan-400" />
+            <h2 className="text-lg font-black italic tracking-wider text-white sm:text-xl">RECENTLY PLAYED ON AIR</h2>
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-white/55">Tap any card to re-request</span>
+        </div>
+
+        {nowPlaying.history.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-black/60 p-6 text-xs text-white/60">Loading live broadcast history...</div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {nowPlaying.history.slice(0, 8).map((item, idx) => (
+              <button
+                key={idx}
+                onClick={() => openRequestModal(item?.song?.title || '')}
+                className="group flex items-center gap-3.5 rounded-2xl border border-white/15 bg-[#080b14]/90 p-3 text-left transition hover:-translate-y-0.5 hover:border-cyan-400/60 hover:shadow-[0_0_25px_rgba(0,210,255,0.25)]"
+              >
+                <img src={item?.song?.art || '/iar-logo.png'} alt={item?.song?.title} className="h-16 w-16 shrink-0 rounded-xl border border-white/15 object-cover" />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-black text-white">{item?.song?.title}</div>
+                  <div className="truncate text-xs font-bold text-cyan-300">{item?.song?.artist}</div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-orange-400">
+                    <RotateCcw className="h-3 w-3" /><span>Request Again</span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* FEATURED ARTIST WORLDS */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
