@@ -4,7 +4,8 @@ import { Play, Pause, Volume2, VolumeX, Upload, MessageSquare, Music, Share2, Ch
 import { useRadio } from '../context/RadioContext';
 
 export default function ArenaConsole({ onOpenRequest }) {
-  const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, addFire, spectrum } = useRadio();
+  const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, addFire, shoutouts, spectrum } = useRadio();
+  const liveShoutoutBanner = shoutouts.map((s) => s.message || s.shoutout || s.text || '').filter(Boolean).join('   •   ');
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {

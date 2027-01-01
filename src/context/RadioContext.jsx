@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AZURACAST_NOWPLAYING_API, AZURACAST_STREAM_URL } from '../lib/pb';
+import { fetchTrackFire, voteTrackFire, fetchLiveShoutouts } from '../lib/supabase';
 
 const RadioContext = createContext(null);
 
@@ -9,9 +10,11 @@ export function RadioProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.85);
   const [fireCount, setFireCount] = useState(0);
+  const [hasVotedFire, setHasVotedFire] = useState(false);
+  const [shoutouts, setShoutouts] = useState([]);
   const [bassLevel, setBassLevel] = useState(0);
   const [spectrum, setSpectrum] = useState(() => Array(32).fill(14));
-  const [nowPlaying, setNowPlaying] = useState({ songId: '', title: 'Independent Artist Radio', artist: '24/7 Live Stage', art: '/iar-logo.png', history: [] });
+  const [nowPlaying, setNowPlaying] = useState({ songId: '', title: 'Independent Artist Radio', artist: '24/7 Live Stage', art: '/iar-logo.png', history: [], nextTitle: '', elapsed: 0, duration: 0 });
 
   useEffect(() => {
     const audio = new Audio();
@@ -56,25 +59,43 @@ export function RadioProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    const fetchMeta = async () => {
+    const fetchAll = async () => {
       try {
         const res = await fetch(AZURACAST_NOWPLAYING_API);
-        if (!res.ok || !active) return;
-        const data = await res.json();
-        const song = data?.now_playing?.song || {};
-        const sid = song.id || song.title || 'default';
-        setNowPlaying((prev) => {
-          if (prev.songId !== sid) setFireCount(parseInt(localStorage.getItem(`iar_fire_${sid}`) || '0', 10));
-          return { songId: sid, title: song.title || 'Independent Artist Radio', artist: song.artist || '24/7 Live Stage', art: song.art || '/iar-logo.png', history: (data?.song_history || []).slice(0, 12) };
-        });
+        if (res.ok && active) {
+          const data = await res.json();
+          const song = data?.now_playing?.song || {};
+          const sid = `${song.artist || ''} - ${song.title || ''}`.trim() || song.id || 'default';
+          setNowPlaying({
+            songId: sid,
+            title: song.title || 'Independent Artist Radio',
+            artist: song.artist || '24/7 Live Stage',
+            art: song.art || '/iar-logo.png',
+            history: (data?.song_history || []).slice(0, 12),
+            nextTitle: data?.playing_next?.song?.title ? `${data.playing_next.song.title} — ${data.playing_next.song.artist || ''}` : '',
+            elapsed: data?.now_playing?.elapsed || 0,
+            duration: data?.now_playing?.duration || 0,
+          });
+          const f = await fetchTrackFire(sid);
+          if (active) { setFireCount(f.count); setHasVotedFire(f.voted); }
+        }
       } catch {}
+      const sList = await fetchLiveShoutouts();
+      if (active && sList.length > 0) setShoutouts(sList);
     };
-    fetchMeta();
-    const id = setInterval(fetchMeta, 15000);
+    fetchAll();
+    const id = setInterval(fetchAll, 15000);
     return () => { active = false; clearInterval(id); };
   }, []);
 
-  const addFire = () => setFireCount((c) => { const n = c + 1; if (nowPlaying.songId) localStorage.setItem(`iar_fire_${nowPlaying.songId}`, String(n)); return n; });
+  const addFire = async () => {
+    if (!nowPlaying.songId || hasVotedFire) return;
+    setHasVotedFire(true);
+    setFireCount((c) => c + 1);
+    await voteTrackFire(nowPlaying.songId);
+    const f = await fetchTrackFire(nowPlaying.songId);
+    setFireCount(f.count);
+  };
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -99,7 +120,7 @@ export function RadioProvider({ children }) {
 
   const pauseRadioForMedia = () => { if (audioRef.current && !audioRef.current.paused) audioRef.current.pause(); };
 
-  return <RadioContext.Provider value={{ isPlaying, togglePlay, pauseRadioForMedia, volume, setVolume, nowPlaying, fireCount, addFire, bassLevel, spectrum }}>{children}</RadioContext.Provider>;
+  return <RadioContext.Provider value={{ isPlaying, togglePlay, pauseRadioForMedia, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts, bassLevel, spectrum }}>{children}</RadioContext.Provider>;
 }
 
 export const useRadio = () => useContext(RadioContext);
