@@ -14,54 +14,57 @@ export default function ArenaConsole({ onOpenRequest }) {
     <div className="relative mx-auto w-full max-w-[1380px]">
       <div className="relative w-full overflow-hidden rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,1)]">
         <img src="/Iar-main-stage-shell.png" alt="Main Stage" className="hidden w-full select-none object-cover md:block" />
-        <div className="hidden md:flex md:flex-col md:justify-between md:absolute md:left-[12.4%] md:right-[12.4%] md:top-[38.8%] md:bottom-[13.5%] md:gap-2">
+        <div className="hidden md:flex md:flex-col md:justify-between md:absolute md:left-[12.2%] md:right-[12.2%] md:top-[38.6%] md:bottom-[12.6%] md:gap-2">
           <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-black/80 px-4 py-2.5 backdrop-blur-md">
-            <div className="overflow-hidden rounded-full border border-amber-400/40 bg-black/90 px-4 py-1">
-              <div className="animate-marquee text-xs font-black tracking-wider text-amber-300"><span>{ticker}</span><span>{ticker}</span></div>
+            <div className="overflow-hidden rounded-full border border-amber-400/50 bg-black/90 px-4 py-1 shadow-inner">
+              <div className="animate-marquee text-xs font-black tracking-wider text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.75)]"><span className="pr-8">{ticker}</span><span className="pr-8">{ticker}</span></div>
             </div>
-            <div className="flex items-center gap-4 py-1">
-              <img src={nowPlaying.art || "/iar-logo.png"} alt={nowPlaying.title} className="h-28 w-28 shrink-0 rounded-2xl border-2 border-white/30 object-cover shadow-2xl xl:h-32 xl:w-32" />
-              <div className="flex min-w-0 flex-1 flex-col justify-between space-y-1.5">
+            <div className="flex flex-1 items-center gap-4 py-1">
+              <img src={nowPlaying.art || "/iar-logo.png"} alt={nowPlaying.title} className="aspect-square h-full max-h-[172px] w-auto shrink-0 rounded-2xl border-2 border-white/30 object-cover shadow-2xl" />
+              <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">NOW PLAYING</div>
-                    <h1 className="truncate text-xl font-black tracking-tight text-white xl:text-3xl">{nowPlaying.title}</h1>
-                    <div className="truncate text-xs font-bold text-white/80 xl:text-sm">{nowPlaying.artist}</div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/65">NOW PLAYING</div>
+                    <h1 className="truncate text-2xl font-black tracking-tight text-white xl:text-3xl">{nowPlaying.title}</h1>
+                    <div className="truncate text-sm font-bold text-white/85">{nowPlaying.artist}</div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <button onClick={addFire} title="Vote Fire" className="inline-flex items-center gap-2 rounded-full border-2 border-red-500/85 bg-gradient-to-r from-red-950/90 via-black to-red-950/90 px-3.5 py-1 text-sm font-black tracking-wider text-white shadow-[0_0_20px_rgba(239,68,68,0.65)] transition hover:scale-105 active:scale-95">
-                      <img src="/iar-fire-mascot.gif" alt="Fire" className="h-7 w-7 rounded-full object-cover" /><span>{fireCount}</span>
+                    <button onClick={addFire} title="Vote Fire" className="inline-flex items-center gap-2 rounded-full border-2 border-red-500 bg-gradient-to-r from-red-950 via-black to-red-950 px-4 py-1 text-base font-black tracking-wider text-white shadow-[0_0_24px_rgba(239,68,68,0.85)] transition hover:scale-105 active:scale-95">
+                      <img src="/iar-fire-mascot.gif" alt="Fire" className="h-8 w-8 rounded-full object-cover" /><span>{fireCount}</span>
                     </button>
-                    <div className="h-12 w-px bg-white/15" />
-                    <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center justify-center text-center transition hover:scale-105">
-                      <CloudUpload className="mb-0.5 h-6 w-6 text-white transition group-hover:text-cyan-300" />
-                      <span className="text-[10px] font-black leading-tight tracking-wider text-white">SUBMIT<br/>YOUR MUSIC</span>
+                    <div className="h-14 w-px bg-white/20" />
+                    <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center justify-center px-1 text-center transition hover:scale-105">
+                      <CloudUpload className="mb-0.5 h-7 w-7 text-white transition group-hover:text-cyan-300" />
+                      <span className="text-[11px] font-black leading-tight tracking-wider text-white">SUBMIT<br/>YOUR MUSIC</span>
                     </a>
                   </div>
                 </div>
-                <div className="flex h-7 items-center justify-between gap-1 xl:h-8">{spectrum.map((v, i) => (<span key={i} style={{ height: `${v}%` }} className={`w-1.5 rounded-full transition-all duration-75 ${i < 16 ? "bg-gradient-to-t from-red-600 via-orange-500 to-amber-300" : "bg-gradient-to-t from-cyan-600 via-cyan-400 to-white"}`} />))}</div>
+                <div className="relative flex h-9 items-center justify-between gap-[2px] px-1">
+                  <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-gradient-to-r from-red-500 via-fuchsia-400 to-cyan-400 opacity-85" />
+                  {spectrum.map((v, i) => (<span key={i} style={{ height: `${v}%` }} className={`relative z-10 w-[2px] rounded-full transition-all duration-75 ${i < 30 ? "bg-gradient-to-b from-amber-200 via-red-500 to-amber-200 shadow-[0_0_6px_rgba(255,60,0,0.95)]" : i < 42 ? "bg-gradient-to-b from-pink-200 via-fuchsia-500 to-pink-200 shadow-[0_0_6px_rgba(232,121,249,0.95)]" : "bg-gradient-to-b from-white via-cyan-400 to-white shadow-[0_0_6px_rgba(0,210,255,0.95)]"}`} />))}
+                </div>
+                <div className="relative flex items-center justify-between rounded-full border-2 border-red-500/75 bg-gradient-to-r from-red-950/65 via-black/95 to-cyan-950/65 px-5 py-1.5 shadow-[0_0_24px_rgba(239,68,68,0.3)]">
+                  <button onClick={() => onOpenRequest("")} className="inline-flex items-center gap-2 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-cyan-300"><Music className="h-5 w-5 shrink-0 text-white" /><span>REQUEST /<br/>SHOUTOUT</span></button>
+                  <div className="relative flex items-center gap-2 border-l border-white/20 pl-4">
+                    <button onClick={() => setShowVol(!showVol)} onDoubleClick={() => setVolume(volume > 0 ? 0 : 0.85)} className="text-white hover:text-cyan-300" title="Volume">{volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
+                    {showVol && <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(e) => setVolume(parseFloat(e.target.value))} className="h-1.5 w-16 accent-cyan-400" />}
+                  </div>
+                  <button onClick={togglePlay} aria-label="Play or Pause" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_28px_rgba(239,68,68,1)] transition hover:scale-105">{isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-0.5 h-6 w-6 fill-current" />}</button>
+                  <a href="sms:+16513173966" className="inline-flex items-center gap-2 border-l border-white/20 pl-4 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-amber-300"><PhoneCall className="h-5 w-5 shrink-0 text-white" /><span>CALL / TEXT<br/>SHOUTOUT</span></a>
+                  <button onClick={handleShare} className="inline-flex items-center gap-2 border-l border-white/20 pl-4 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-cyan-300">{copied ? <Check className="h-5 w-5 text-green-400" /> : <Share2 className="h-5 w-5 shrink-0 text-white" />}<span>{copied ? "LINK COPIED" : "SHARE STATION"}</span></button>
+                </div>
               </div>
-            </div>
-            <div className="relative flex items-center justify-between rounded-full border border-red-500/50 bg-gradient-to-r from-red-950/40 via-black/95 to-cyan-950/40 px-5 py-1.5 shadow-[0_0_20px_rgba(0,0,0,0.9)]">
-              <button onClick={() => onOpenRequest("")} className="inline-flex items-center gap-2 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-cyan-300"><Music className="h-5 w-5 shrink-0 text-white" /><span>REQUEST /<br/>SHOUTOUT</span></button>
-              <div className="relative flex items-center gap-2 border-l border-white/15 pl-4">
-                <button onClick={() => setShowVol(!showVol)} onDoubleClick={() => setVolume(volume > 0 ? 0 : 0.85)} className="text-white hover:text-cyan-300" title="Volume">{volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
-                {showVol && <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(e) => setVolume(parseFloat(e.target.value))} className="h-1.5 w-16 accent-cyan-400" />}
-              </div>
-              <button onClick={togglePlay} aria-label="Play or Pause" className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_24px_rgba(239,68,68,0.95)] transition hover:scale-105">{isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}</button>
-              <a href="sms:+16513173966" className="inline-flex items-center gap-2 border-l border-white/15 pl-4 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-amber-300"><PhoneCall className="h-5 w-5 shrink-0 text-white" /><span>CALL / TEXT<br/>SHOUTOUT</span></a>
-              <button onClick={handleShare} className="inline-flex items-center gap-2 border-l border-white/15 pl-4 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-cyan-300">{copied ? <Check className="h-5 w-5 text-green-400" /> : <Share2 className="h-5 w-5 shrink-0 text-white" />}<span>{copied ? "LINK COPIED" : "SHARE STATION"}</span></button>
             </div>
           </div>
-          <div className="px-2 py-1">
-            <div className="mb-1 flex items-center justify-center gap-3 text-[10px] font-black italic uppercase tracking-[0.25em] text-white drop-shadow"><span className="h-0.5 w-12 bg-gradient-to-r from-transparent to-red-500" /><span>Recently Played</span><span className="h-0.5 w-12 bg-gradient-to-l from-transparent to-cyan-400" /></div>
-            <div className="grid grid-cols-3 gap-2.5">
+          <div className="px-2 pt-0.5">
+            <div className="mb-1.5 flex items-center justify-center gap-3 text-xs font-black italic uppercase tracking-[0.28em] text-white drop-shadow"><span className="h-0.5 w-16 bg-gradient-to-r from-transparent to-red-500" /><span>Recently Played</span><span className="h-0.5 w-16 bg-gradient-to-l from-transparent to-cyan-400" /></div>
+            <div className="grid grid-cols-3 gap-3">
               {recentThree.map((item, idx) => {
-                const rim = idx === 0 ? "border-red-500/85 shadow-[0_0_15px_rgba(239,68,68,0.3)]" : idx === 1 ? "border-amber-400/85 shadow-[0_0_15px_rgba(245,158,11,0.3)]" : "border-cyan-400/85 shadow-[0_0_15px_rgba(34,211,238,0.3)]";
+                const rim = idx === 0 ? "border-red-500 shadow-[0_0_18px_rgba(239,68,68,0.45)]" : idx === 1 ? "border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.45)]" : "border-cyan-400 shadow-[0_0_18px_rgba(34,211,238,0.45)]";
                 return (
-                  <button key={idx} onClick={() => onOpenRequest(item?.song?.title || "")} className={`flex items-center gap-2.5 rounded-xl border-2 bg-black/85 px-2.5 py-1.5 text-left shadow-lg transition hover:scale-[1.01] ${rim}`}>
-                    <img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-white/20 object-cover" />
-                    <div className="min-w-0 flex-1"><div className="truncate text-xs font-black text-white">{item?.song?.title}</div><div className="truncate text-[10px] font-bold text-white/75">{item?.song?.artist}</div></div>
+                  <button key={idx} onClick={() => onOpenRequest(item?.song?.title || "")} className={`flex items-center gap-3.5 rounded-2xl border-2 bg-black/90 px-3.5 py-2.5 text-left shadow-xl transition hover:scale-[1.01] ${rim}`}>
+                    <img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-white/25 object-cover" />
+                    <div className="min-w-0 flex-1"><div className="truncate text-sm font-black text-white">{item?.song?.title}</div><div className="truncate text-xs font-bold text-white/80">{item?.song?.artist}</div></div>
                   </button>
                 );
               })}
@@ -71,7 +74,7 @@ export default function ArenaConsole({ onOpenRequest }) {
         <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-black p-4 md:hidden">
           <img src="/iar-player-shell.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />
           <div className="relative z-10 space-y-3">
-            <div className="overflow-hidden rounded-full border border-amber-400/50 bg-black/85 py-1"><div className="animate-marquee text-xs font-black text-amber-300"><span>{ticker}</span><span>{ticker}</span></div></div>
+            <div className="overflow-hidden rounded-full border border-amber-400/50 bg-black/85 py-1"><div className="animate-marquee text-xs font-black text-amber-300"><span className="pr-8">{ticker}</span><span className="pr-8">{ticker}</span></div></div>
             <div className="flex items-center gap-3"><img src={nowPlaying.art || "/iar-logo.png"} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-white/25 object-cover" /><div className="min-w-0 flex-1"><span className="rounded-full bg-red-600/30 px-2 py-0.5 text-[9px] font-black text-red-200">NOW PLAYING</span><div className="truncate text-base font-black text-white">{nowPlaying.title}</div><div className="truncate text-xs font-bold text-orange-400">{nowPlaying.artist}</div></div></div>
             <div className="flex items-center justify-between rounded-full border border-red-500/50 bg-black/85 px-3 py-1.5">
               <button onClick={() => onOpenRequest("")} className="text-white" title="Request / Shoutout"><Music className="h-4 w-4" /></button>

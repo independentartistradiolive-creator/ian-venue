@@ -2,5 +2,5 @@
 @tailwind components;
 @tailwind utilities;
 @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
-.animate-marquee { display: inline-flex; white-space: nowrap; animation: marqueeScroll 24s linear infinite; }
+.animate-marquee { display: flex; width: max-content; white-space: nowrap; animation: marqueeScroll 28s linear infinite; }
 .animate-marquee:hover { animation-play-state: paused; }

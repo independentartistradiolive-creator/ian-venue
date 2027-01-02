@@ -13,7 +13,7 @@ export function RadioProvider({ children }) {
   const [hasVotedFire, setHasVotedFire] = useState(false);
   const [shoutouts, setShoutouts] = useState([]);
   const [bassLevel, setBassLevel] = useState(0);
-  const [spectrum, setSpectrum] = useState(() => Array(32).fill(14));
+  const [spectrum, setSpectrum] = useState(() => Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((1 - Math.abs(i - 35.5) / 40) * 28))));
   const [nowPlaying, setNowPlaying] = useState({ songId: '', title: 'Independent Artist Radio', artist: '24/7 Live Stage', art: '/iar-logo.png', history: [], nextTitle: '', elapsed: 0, duration: 0 });
 
   useEffect(() => {
@@ -49,8 +49,8 @@ export function RadioProvider({ children }) {
       if (isPlaying) {
         const pulse = (Math.sin(phase) + 1) * 0.5;
         setBassLevel(pulse * 0.9);
-        setSpectrum(Array.from({ length: 32 }, (_, i) => Math.max(14, Math.round(((Math.sin(phase * 1.45 + i * 0.45) * 0.5 + 0.5) * 0.7 + (1 - Math.abs(i - 15.5) / 18) * 0.5) * 88))));
-      } else { setBassLevel(0); setSpectrum(Array(32).fill(14)); }
+        setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((Math.abs(Math.sin(phase * (1.35 + (i % 7) * 0.22) + i * 0.42)) * 0.88 + 0.12) * (1 - Math.abs(i - 35.5) / 40) * 100))));
+      } else { setBassLevel(0); setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((1 - Math.abs(i - 35.5) / 40) * 28)))); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
