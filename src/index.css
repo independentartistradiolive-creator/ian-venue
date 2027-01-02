@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@keyframes iarNpMarquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+@keyframes iarNpMarquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
 .iar-ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-.animate-marquee { display: flex; width: max-content; white-space: nowrap; animation: iarNpMarquee 24s linear infinite; }
+.animate-marquee { display: inline-block; white-space: nowrap; padding-left: 100%; animation: iarNpMarquee 32s linear infinite; }
 .animate-marquee:hover { animation-play-state: paused; }
