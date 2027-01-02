@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { RadioProvider } from './context/RadioContext';
-import CinematicStage from './components/CinematicStage';
 import Navbar from './components/Navbar';
 import PersistentPlayer from './components/PersistentPlayer';
 import HomePage from './pages/HomePage';
@@ -14,7 +13,6 @@ export default function App() {
   return (
     <RadioProvider>
       <BrowserRouter>
-        <CinematicStage />
         <Navbar />
         <Routes>
           <Route path="/" element={<HomePage />} />
