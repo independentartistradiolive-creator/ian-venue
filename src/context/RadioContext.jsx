@@ -44,7 +44,7 @@ export function RadioProvider({ children }) {
 
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.volume = Math.max(0, Math.min(1, volume));
+          audioRef.current.volume = volume === 0 ? 0 : Math.max(0, Math.min(1, Math.pow(volume, 0.65)));
     }
   }, [volume]);
 
