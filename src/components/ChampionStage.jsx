@@ -18,7 +18,7 @@ export default function ChampionStage({ topFive = [], onSelectTrack }) {
         <button
           type="button"
           onClick={() => champ && onSelectTrack?.(champ)}
-          style={{ top: "23.2%", left: "32.2%", width: "35.6%", height: "33.4%" }}
+          style={{ top: "22.8%", left: "32.8%", width: "34.4%", height: "31.0%" }}
           className="group absolute z-10 flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-black/95 transition hover:scale-[1.015]"
         >
           {champ ? (
