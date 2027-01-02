@@ -89,18 +89,19 @@ export default function ArenaConsole({ onOpenRequest }) {
                 <div className="truncate text-xs font-bold text-cyan-300">{nowPlaying.artist}</div>
                 <div className="flex items-center gap-2 pt-1">
                   <button type="button" onClick={addFire} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-black text-white ${hasVotedFire ? "border-amber-400 bg-red-900/90" : "border-red-500 bg-black/85"}`}><img src="/iar-fire-mascot.gif" alt="" className="h-4 w-4 rounded-full" /><span>{fireCount}</span></button>
-                  <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/85 px-2.5 py-0.5 text-[9px] font-black text-white"><CloudUpload className="h-3 w-3 text-cyan-300" /><span>SUBMIT</span></a>
+                                    <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-cyan-400/50 bg-black/90 px-2.5 py-1 text-[10px] font-black tracking-wide text-white"><CloudUpload className="h-3.5 w-3.5 text-cyan-300" /><span>SUBMIT MUSIC</span></a>
                 </div>
               </div>
             </div>
             <div className="flex justify-center"><IarWaveCanvas /></div>
-            <div className="flex items-center justify-between rounded-full border-2 border-red-500/75 bg-gradient-to-r from-red-950/60 via-black to-cyan-950/60 px-3 py-1.5">
-              <button type="button" onClick={() => onOpenRequest("")} className="text-white"><Music className="h-4 w-4" /></button>
-              <button type="button" onClick={cycleVol} className="inline-flex items-center gap-1 text-[10px] font-black text-white">{volume === 0 ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}<span>{Math.round(volume * 100)}%</span></button>
-              <button type="button" onClick={togglePlay} className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_20px_rgba(239,68,68,0.95)]">{isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}</button>
-              <button type="button" onClick={handleHotlineClick} className="text-white"><PhoneCall className="h-4 w-4" /></button>
-              <button type="button" onClick={handleShare} className="text-white">{copied ? <Check className="h-4 w-4 text-green-400" /> : <Share2 className="h-4 w-4" />}</button>
+            <div className="flex items-center justify-between rounded-full border-2 border-red-500/80 bg-gradient-to-r from-red-950/70 via-black to-cyan-950/70 px-4 py-2 shadow-lg">
+              <button type="button" onClick={() => onOpenRequest("")} className="text-white" title="Request / Shoutout"><Music className="h-5 w-5" /></button>
+              <button type="button" onClick={cycleVol} className="inline-flex items-center gap-1.5 text-xs font-black text-white">{volume === 0 ? <VolumeX className="h-5 w-5 text-red-400" /> : <Volume2 className="h-5 w-5" />}<span>{Math.round(volume * 100)}%</span></button>
+              <button type="button" onClick={togglePlay} className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_24px_rgba(239,68,68,1)]">{isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}</button>
+              <button type="button" onClick={handleHotlineClick} className="text-white" title="Call / Text Shoutout"><PhoneCall className="h-5 w-5" /></button>
+              <button type="button" onClick={handleShare} className="text-white" title="Share Station">{copied ? <Check className="h-5 w-5 text-green-400" /> : <Share2 className="h-5 w-5" />}</button>
             </div>
+          </div>
             <div className="space-y-1.5">
               <div className="text-center text-[9px] font-black italic uppercase tracking-[0.25em] text-white/85">Recently Played</div>
               <div className="space-y-1.5">
