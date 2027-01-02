@@ -71,7 +71,7 @@ export default function DirectoryPage() {
           img: primaryImg,
           fallbackImg,
           streamUrl: resolveStreamUrl(a),
-          buttonLabel: a.button_label || `🎧 Stream ${a.name}`,
+          buttonLabel: `🎧 Stream ${a.name}`,
           slug: vip?.slug || "",
           isVip: !!vip,
         };
