@@ -1,5 +1,5 @@
 export const SUPABASE_URL = "https://" + "bskpdhvspxovetrlhymh." + String.fromCharCode(115,117,112,97,98,97,115,101,46,99,111);
-export const SUPABASE_KEY = "sb_publishable_BtCCNVFbV1VykuL_kkEPJw_4lMlXuCC";
+export const SUPABASE_KEY = "sb_publishable_BtCCNVFbV1VykuL_kKePJw_4lMlXuCC";
 export function getBrowserId() {
   let id = localStorage.getItem("iar_uuid");
   if (!id || id.length !== 36) {

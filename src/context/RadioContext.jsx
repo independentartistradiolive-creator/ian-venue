@@ -51,7 +51,7 @@ export function RadioProvider({ children }) {
     if (feed.length > 0) setShoutouts(feed);
   };
   useEffect(() => { refreshAll(); const id = setInterval(refreshAll, 15000); return () => clearInterval(id); }, []);
-  const addFire = async () => { if (!nowPlaying.songId || hasVotedFire) return; setHasVotedFire(true); setFireCount((c) => c + 1); await voteTrackFire(nowPlaying.songId); const f = await fetchTrackFire(nowPlaying.songId); setFireCount(f.count); };
+  const addFire = async () => { if (!nowPlaying.songId || hasVotedFire) return; setHasVotedFire(true); setFireCount((c) => c + 1); await voteTrackFire(nowPlaying.songId); const f = await fetchTrackFire(nowPlaying.songId); setFireCount((c) => Math.max(c, f.count)); };
   const submitShoutout = async (name, message) => { const ok = await postLiveShoutout(name, message); if (ok) await refreshAll(); return ok; };
   const togglePlay = async () => { const a = audioRef.current; if (!a) return; if (isPlaying) { a.pause(); } else { a.src = `${AZURACAST_STREAM_URL}?t=${Date.now()}`; try { await a.play(); } catch {} } };
   const pauseRadioForMedia = () => { if (audioRef.current && !audioRef.current.paused) audioRef.current.pause(); };

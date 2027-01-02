@@ -52,5 +52,5 @@ export default function IarWaveCanvas() {
     raf = requestAnimationFrame(drawWave);
     return () => cancelAnimationFrame(raf);
   }, []);
-  return <canvas ref={cvRef} width={360} height={34} className="pointer-events-none h-9 w-full" />;
+  return <canvas ref={cvRef} width={220} height={24} className="pointer-events-none mt-1.5 block h-[24px] w-[220px]" />;
 }
