@@ -101,7 +101,6 @@ export default function ArenaConsole({ onOpenRequest }) {
               <button type="button" onClick={handleHotlineClick} className="text-white" title="Call / Text Shoutout"><PhoneCall className="h-5 w-5" /></button>
               <button type="button" onClick={handleShare} className="text-white" title="Share Station">{copied ? <Check className="h-5 w-5 text-green-400" /> : <Share2 className="h-5 w-5" />}</button>
             </div>
-          </div>
             <div className="space-y-1.5">
               <div className="text-center text-[9px] font-black italic uppercase tracking-[0.25em] text-white/85">Recently Played</div>
               <div className="space-y-1.5">
