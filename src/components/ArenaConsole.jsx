@@ -54,6 +54,7 @@ export default function ArenaConsole({ onOpenRequest }) {
               <span className="text-[9px] font-extrabold text-amber-300">651-317-3966</span>
             </button>
           </div>              <a href="tel:6513173966" className="inline-block rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-black text-amber-300 hover:bg-white/10">
+                              <a href="tel:6513173966" className="inline-block rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-black text-amber-300 hover:bg-white/10">
                 Call / Text Voicemail: 651-317-3966
               </a>
             </div>
