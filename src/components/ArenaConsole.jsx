@@ -6,7 +6,7 @@ import IarWaveCanvas from "./IarWaveCanvas";
 const TALLY_URL = "https://" + "tally.so/r/q5GkGG";
 
 export default function ArenaConsole({ onOpenRequest }) {
-  const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts } = useRadio();
+    const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts, bassLevel } = useRadio();
   const [copied, setCopied] = useState(false);
   const [numCopied, setNumCopied] = useState(false);
   const [hotlineOpen, setHotlineOpen] = useState(false);
@@ -22,6 +22,14 @@ export default function ArenaConsole({ onOpenRequest }) {
     <div className="relative mx-auto w-full max-w-[1380px]">
       <div className="relative w-full overflow-hidden rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,1)]">
         <img src="/Iar-main-stage-shell.png" alt="Main Stage" className="pointer-events-none hidden w-full select-none object-cover md:block" />
+                <div
+          style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.045})` }}
+          className="pointer-events-none hidden md:block md:absolute md:left-[1.5%] md:top-[35%] md:h-[48%] md:w-[10.5%] rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.85)_0%,rgba(249,115,22,0.45)_45%,transparent_75%)] mix-blend-screen blur-xl transition-transform duration-75"
+        />
+        <div
+          style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.045})` }}
+          className="pointer-events-none hidden md:block md:absolute md:right-[1.5%] md:top-[35%] md:h-[48%] md:w-[10.5%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.85)_0%,rgba(59,130,246,0.45)_45%,transparent_75%)] mix-blend-screen blur-xl transition-transform duration-75"
+        />
         <div className="hidden md:flex md:flex-col md:justify-between md:absolute md:left-[12.2%] md:right-[12.2%] md:top-[38.6%] md:bottom-[12.6%] md:gap-2 md:z-20">
           <div className="flex flex-1 items-center gap-5 overflow-hidden rounded-2xl border border-white/15 bg-black/80 px-5 py-3 backdrop-blur-md">
             <button type="button" onClick={() => onOpenRequest("")} className="aspect-square h-full max-h-[196px] w-auto shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-white/30 shadow-2xl transition hover:scale-[1.03] hover:border-cyan-400">
