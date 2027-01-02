@@ -41,7 +41,7 @@ export function RadioProvider({ children }) {
         const bass = (arr[1] + arr[2] + arr[3]) / 3;
         if (bass > 2) {
           setBassLevel(bass / 255);
-          setSpectrum(Array.from({ length: 32 }, (_, i) => Math.max(12, Math.round((arr[i + 1] / 255) * 100))));
+          setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((arr[(i % 48) + 1] / 255) * (1 - Math.abs(i - 35.5) / 42) * 115))));
           raf = requestAnimationFrame(tick);
           return;
         }
@@ -110,7 +110,7 @@ export function RadioProvider({ children }) {
           const ctx = new Ctx();
           const src = ctx.createMediaElementSource(audio);
           const analyser = ctx.createAnalyser();
-          analyser.fftSize = 128;
+          analyser.fftSize = 256;
           src.connect(analyser);
           analyser.connect(ctx.destination);
           analyserRef.current = analyser;
