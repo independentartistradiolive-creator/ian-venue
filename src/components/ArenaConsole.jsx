@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Play, Pause, Volume2, VolumeX, Music, Share2, Check, PhoneCall, CloudUpload, X, Copy } from "lucide-react";
 import { useRadio } from "../context/RadioContext";
-const TALLY_URL = "https://tally.so";
+const TALLY_URL = "https://" + "tally.so/r/q5GkGG";
 export default function ArenaConsole({ onOpenRequest }) {
   const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts, spectrum } = useRadio();
   const [copied, setCopied] = useState(false);
@@ -45,7 +45,7 @@ export default function ArenaConsole({ onOpenRequest }) {
                   </div>
                 </div>
                 <div className="relative h-11 w-full px-1">
-                  <svg viewBox="0 0 600 48" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+                  <svg viewBox="0 0 600 48" className="pointer-events-none h-full w-full" preserveAspectRatio="none" className="h-full w-full overflow-visible">
                     <defs>
                       <linearGradient id="iarLaser" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#ff2a00" /><stop offset="42%" stopColor="#ff5500" /><stop offset="50%" stopColor="#ff00d4" /><stop offset="60%" stopColor="#00e5ff" /><stop offset="100%" stopColor="#00b8ff" /></linearGradient>
                       <filter id="iarGlow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
