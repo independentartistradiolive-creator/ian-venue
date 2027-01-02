@@ -20,7 +20,7 @@
   display: flex;
   width: max-content;
   white-space: nowrap;
-  animation: iarNpMarquee 115s linear infinite;
+  animation: iarNpMarquee 72s linear infinite;
 }
 
 .animate-marquee:hover {
