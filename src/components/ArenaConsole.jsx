@@ -78,7 +78,7 @@ export default function ArenaConsole({ onOpenRequest }) {
           <div style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.05})` }} className="pointer-events-none absolute left-[1%] top-[4%] h-[24%] w-[24%] rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.85)_0%,transparent_72%)] mix-blend-screen blur-lg" />
           <div style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.05})` }} className="pointer-events-none absolute right-[1%] top-[4%] h-[24%] w-[24%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.85)_0%,transparent_72%)] mix-blend-screen blur-lg" />
           <div className="absolute inset-x-[11.5%] top-[25.5%] bottom-[8.5%] z-20 flex flex-col justify-between py-2">
-            <div className="iar-ticker-mask shrink-0 overflow-hidden rounded-full border border-amber-400/50 bg-black/95 px-3 py-1">
+            <div className="iar-ticker-mask mx-2.5 shrink-0 overflow-hidden rounded-full border border-amber-400/50 bg-black/95 px-3 py-1">
               <div className="animate-marquee text-[11px] font-extrabold text-amber-300"><span className="pr-12">{ticker}</span><span className="pr-12">{ticker}</span></div>
             </div>
             <div className="flex items-center gap-3">
