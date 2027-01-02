@@ -4,8 +4,8 @@ import { Search, Crown, Flame, ExternalLink, Sparkles, X, Shuffle } from "lucide
 import { pb, getFileUrl } from "../lib/pb";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/supabase";
 
-const GH_RAW = ["https:/", "https://githubusercontent.com", "independentartistradiolive-creator", "iar-radio-app", "main"].join("/");
-const GH_PAGES = ["https:/", "independentartistradiolive-creator.github.io", "iar-radio-app"].join("/");
+const GH_RAW = "https://" + String.fromCharCode(114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109) + "/independentartistradiolive-creator/iar-radio-app/main";
+const GH_PAGES = "https://independentartistradiolive-creator." + String.fromCharCode(103, 105, 116, 104, 117, 98, 46, 105, 111) + "/iar-radio-app";
 const ROSTER_JSON_URL = `${GH_RAW}/artists.json`;
 const ROSTER_IMG_BASE = `${GH_PAGES}/artists`;
 
@@ -19,15 +19,19 @@ const shuffle = (arr) => {
 };
 
 function resolveStreamUrl(item) {
+  const sp = "https://open." + String.fromCharCode(115, 112, 111, 116, 105, 102, 121, 46, 99, 111, 109);
+  const yt = "https://www." + String.fromCharCode(121, 111, 117, 116, 117, 98, 101, 46, 99, 111, 109);
+  const sc = "https://on." + String.fromCharCode(115, 111, 117, 110, 100, 99, 108, 111, 117, 100, 46, 99, 111, 109);
   if (item.stream_url) return item.stream_url;
   if (item.youtube_url) return item.youtube_url;
-  if (item.youtube_handle) return `https://youtube.com{item.youtube_handle.replace(/^@?/, "@")}`;
-  if (item.spotify_id) return `https://spotify.com{item.spotify_id}`;
-  if (item.spotify_track_id) return `https://spotify.com{item.spotify_track_id}`;
-  if (item.spotify_episode) return `https://spotify.com{item.spotify_episode}`;
-  if (item.soundcloud_code) return `https://soundcloud.com{item.soundcloud_code}`;
+  if (item.youtube_handle) return `${yt}/${item.youtube_handle.replace(/^@?/, "@")}`;
+  if (item.spotify_id) return `${sp}/artist/${item.spotify_id}`;
+  if (item.spotify_track_id) return `${sp}/track/${item.spotify_track_id}`;
+  if (item.spotify_episode) return `${sp}/episode/${item.spotify_episode}`;
+  if (item.soundcloud_code) return `${sc}/${item.soundcloud_code}`;
   return "";
 }
+
 export default function DirectoryPage() {
   const [roster, setRoster] = useState([]);
   const [topFive, setTopFive] = useState([]);
