@@ -63,4 +63,4 @@ export default function ArenaConsole({ onOpenRequest }) {
       )}
     </div>
   );
-}
+}<div className="mt-4 border-t border-white/10 pt-3 text-center"><a href="tel:6513173966" className="inline-block rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-black text-amber-300">Call / Text Voicemail: 651-317-3966</a></div></div></div>)}</div>);}
