@@ -22,9 +22,9 @@ export default function ArenaConsole({ onOpenRequest }) {
         <img src="/Iar-main-stage-shell.png" alt="Main Stage" className="pointer-events-none hidden w-full select-none object-cover md:block" />
         <div className="hidden md:flex md:flex-col md:justify-between md:absolute md:left-[12.2%] md:right-[12.2%] md:top-[38.6%] md:bottom-[12.6%] md:gap-2 md:z-20">
           <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-black/80 px-5 py-3 backdrop-blur-md">
-            <div className="overflow-hidden rounded-full border border-amber-400/50 bg-black/90 px-4 py-1.5 shadow-inner"><div className="animate-marquee text-xs font-black tracking-wider text-amber-300"><span className="pr-10">{ticker}</span><span className="pr-10">{ticker}</span></div></div>
+            <div className="shrink-0 overflow-hidden rounded-full border border-amber-400/60 bg-black/95 px-4 py-1.5 shadow-inner"><div className="animate-marquee text-xs font-black tracking-wider text-amber-300"><span className="pr-10">{ticker}</span><span className="pr-10">{ticker}</span></div></div>
             <div className="flex flex-1 items-center gap-5 py-1">
-              <img src={nowPlaying.art || "/iar-logo.png"} alt={nowPlaying.title} className="aspect-square h-full max-h-[188px] w-auto shrink-0 rounded-2xl border-2 border-white/30 object-cover shadow-2xl" />
+              <img src={nowPlaying.art || "/iar-logo.png"} alt={nowPlaying.title} className="aspect-square h-full max-h-[158px] w-auto shrink-0 rounded-2xl border-2 border-white/30 object-cover shadow-2xl" />
               <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
                 <div className="relative z-20 flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-4">
