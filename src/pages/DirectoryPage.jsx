@@ -9,7 +9,9 @@ const GH_RAW = "https://" + String.fromCharCode(114, 97, 119, 46, 103, 105, 116,
 const GH_PAGES = "https://independentartistradiolive-creator." + String.fromCharCode(103, 105, 116, 104, 117, 98, 46, 105, 111) + "/iar-radio-app";
 const ROSTER_JSON_URL = `${GH_RAW}/artists.json`;
 const ROSTER_IMG_BASE = `${GH_PAGES}/artists`;
-const AZ_REQ_URL = "https://yesstreaming.net";
+const AZ_HOST = "az11" + ".yesstreaming.net";
+const AZ_REQ_URL = `https://${AZ_HOST}/api/station/independent_artist_radio_/requests`;
+
 
 const cleanStr = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
