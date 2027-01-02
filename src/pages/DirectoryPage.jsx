@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ExternalLink, Sparkles, X, Shuffle } from "lucide-react";
+import { Search, ExternalLink, Sparkles, X, Shuffle, Music, Flame } from "lucide-react";
 import { pb, getFileUrl } from "../lib/pb";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/supabase";
 import ChampionStage from "../components/ChampionStage";
@@ -11,7 +11,6 @@ const ROSTER_JSON_URL = `${GH_RAW}/artists.json`;
 const ROSTER_IMG_BASE = `${GH_PAGES}/artists`;
 const AZ_HOST = "az11" + ".yesstreaming.net";
 const AZ_REQ_URL = `https://${AZ_HOST}/api/station/independent_artist_radio_/requests`;
-
 
 const cleanStr = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -44,6 +43,8 @@ export default function DirectoryPage() {
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState("all");
   const [selected, setSelected] = useState(null);
+  const [reqTrack, setReqTrack] = useState(null);
+  const [reqStatus, setReqStatus] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -120,6 +121,7 @@ export default function DirectoryPage() {
             artist: artistName,
             votes: counts[k],
             art: azArt || match?.img || "/iar-logo.png",
+            requestUrl: azMatch?.request_url || "",
             artistObj: match || null,
           };
         });
@@ -129,20 +131,42 @@ export default function DirectoryPage() {
     });
   }, []);
 
+  const handleRequestSubmit = async (url) => {
+    if (!url) return;
+    setReqStatus("Queueing track in IAR studio...");
+    try {
+      const r = await fetch(`https://${AZ_HOST}${url}`, { method: "POST" });
+      const d = await r.json();
+      setReqStatus(d?.message || "Track queued! Listen live on IAR.");
+    } catch {
+      setReqStatus("Request sent! Check back on air shortly.");
+    }
+  };
+
   const filtered = roster.filter((a) => {
     if (filterMode === "vip" && !a.isVip) return false;
     return `${a.name} ${a.tagline} ${a.bio}`.toLowerCase().includes(query.toLowerCase());
   });
-
   return (
     <div className="relative z-10 mx-auto max-w-[1380px] space-y-8 px-4 pb-24 pt-4 sm:px-6">
-      <ChampionStage topFive={topFive} onSelectTrack={(t) => t?.artistObj && setSelected(t.artistObj)} />
+      <div className="space-y-2.5">
+        <ChampionStage
+          topFive={topFive}
+          onSelectTrack={(t) => {
+            setReqStatus("");
+            setReqTrack(t);
+          }}
+        />
+        <p className="mx-auto max-w-[780px] text-center text-[11px] font-bold tracking-wide text-amber-300/90 sm:text-xs">
+          👑 Tap any Top 5 track to request it on air • Monthly #1 Champion wins 1 FREE MONTH of VIP Pro Artist World!
+        </p>
+      </div>
 
       <section className="space-y-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-black italic tracking-wider text-white sm:text-3xl">TEAM IAR • THE ROSTER</h1>
-            <p className="text-xs font-semibold text-white/65">Tap any artist card to read their story, stream their catalog, or enter their VIP stage.</p>
+            <p className="text-xs font-semibold text-white/65">Tap a VIP photo to enter their Artist World, or tap any card to read their bio & stream.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setFilterMode("all")} className={`rounded-full px-4 py-1.5 text-xs font-black transition ${filterMode === "all" ? "bg-amber-400 text-black" : "border border-white/20 bg-black/60 text-white"}`}>
@@ -165,7 +189,14 @@ export default function DirectoryPage() {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filtered.map((a) => (
-            <div key={a.id} className="group flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-amber-400/40 bg-gradient-to-b from-[#121520] to-[#06080f] p-3 shadow-xl transition hover:-translate-y-1 hover:border-amber-400">
+            <div
+              key={a.id}
+              onClick={() => {
+                if (a.isVip && a.slug) window.location.assign(`/artist/${a.slug}`);
+                else setSelected(a);
+              }}
+              className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border-2 border-amber-400/40 bg-gradient-to-b from-[#121520] to-[#06080f] p-3 shadow-xl transition hover:-translate-y-1 hover:border-amber-400"
+            >
               <div>
                 <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/20 bg-black">
                   <img src={a.img} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.src = e.currentTarget.src !== a.fallbackImg ? a.fallbackImg : "/iar-logo.png"; }} className="h-full w-full object-cover object-[50%_15%] transition duration-300 group-hover:scale-105" />
@@ -175,7 +206,7 @@ export default function DirectoryPage() {
                 {a.tagline && <div className="truncate text-center text-[11px] font-semibold text-amber-300/85">{a.tagline}</div>}
               </div>
 
-              <div className="mt-3 space-y-1.5">
+              <div className="mt-3 space-y-1.5" onClick={(e) => e.stopPropagation()}>
                 <button type="button" onClick={() => setSelected(a)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 py-2 text-[11px] font-black tracking-wider text-amber-300 transition hover:bg-amber-400 hover:text-black">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>VIEW BIO & STREAM</span>
@@ -186,6 +217,60 @@ export default function DirectoryPage() {
           ))}
         </div>
       </section>
+      {reqTrack && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl border-2 border-amber-400/70 bg-[#090c14] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3.5">
+                <img src={reqTrack.art || "/iar-logo.png"} alt={reqTrack.title} className="h-16 w-16 rounded-2xl border border-amber-400/40 object-cover" />
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-orange-400">
+                    <Flame className="h-3 w-3 fill-orange-500" />
+                    <span>#{reqTrack.rank} CONTENDER • {reqTrack.votes} VOTES</span>
+                  </div>
+                  <h3 className="truncate text-lg font-black text-white">{reqTrack.title}</h3>
+                  <div className="truncate text-xs font-bold text-amber-300">{reqTrack.artist}</div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setReqTrack(null)} className="rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {reqStatus && <div className="mt-4 rounded-xl border border-cyan-400/40 bg-cyan-950/30 p-3 text-center text-xs font-bold text-cyan-200">{reqStatus}</div>}
+
+            <div className="mt-5 flex flex-col gap-2">
+              {reqTrack.requestUrl ? (
+                <button
+                  type="button"
+                  onClick={() => handleRequestSubmit(reqTrack.requestUrl)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-xs font-black uppercase tracking-wider text-black"
+                >
+                  <Music className="h-4 w-4" />
+                  <span>REQUEST THIS TRACK ON AIR</span>
+                </button>
+              ) : (
+                <div className="text-center text-xs text-white/60">Currently resting in rotation—check back soon to request!</div>
+              )}
+              {reqTrack.artistObj && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const obj = reqTrack.artistObj;
+                    setReqTrack(null);
+                    if (obj.isVip && obj.slug) window.location.assign(`/artist/${obj.slug}`);
+                    else setSelected(obj);
+                  }}
+                  className="w-full rounded-full border border-white/25 bg-white/5 py-2.5 text-center text-xs font-black uppercase tracking-widest text-white hover:border-amber-300"
+                >
+                  {reqTrack.artistObj.isVip ? "👑 ENTER VIP ARTIST WORLD" : "VIEW ARTIST BIO & STREAM"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl border-2 border-amber-400/60 bg-[#090c14] p-6 shadow-2xl">
