@@ -1,223 +1,97 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
-import { AZURACAST_NOWPLAYING_API, AZURACAST_STREAM_URL } from "../lib/pb";
-import { fetchTrackFire, voteTrackFire, fetchTickerFeed, postLiveShoutout } from "../lib/supabase";
+export const SUPABASE_URL = "https://" + "bskpdhvspxovetrlhymh." + String.fromCharCode(115, 117, 112, 97, 98, 97, 115, 101, 46, 99, 111);
+export const SUPABASE_KEY = "sb_publishable_BtCCNVFbV1VykuL_kkEPJw_4lMlXuCC";
 
-const RadioContext = createContext(null);
-
-export function RadioProvider({ children }) {
-  const audioRef = useRef(null);
-  const ctxRef = useRef(null);
-  const analyserRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.5);
-  const [fireCount, setFireCount] = useState(0);
-  const [hasVotedFire, setHasVotedFire] = useState(false);
-  const [shoutouts, setShoutouts] = useState([]);
-  const [bassLevel, setBassLevel] = useState(0);
-  const [spectrum, setSpectrum] = useState(() => Array(26).fill(2));
-  const [nowPlaying, setNowPlaying] = useState({
-    songId: "",
-    title: "Independent Artist Radio",
-    artist: "24/7 Live Stage",
-    art: "/iar-logo.png",
-    history: [],
-    nextTitle: "",
-    elapsed: 0,
-    duration: 0,
-  });
-
-  useEffect(() => {
-    const a = new Audio();
-    a.crossOrigin = "anonymous";
-    a.preload = "none";
-    a.volume = 0.5;
-    audioRef.current = a;
-    const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
-    a.addEventListener("play", onPlay);
-    a.addEventListener("pause", onPause);
-    return () => {
-      a.pause();
-      a.removeEventListener("play", onPlay);
-      a.removeEventListener("pause", onPause);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = Math.max(0, Math.min(1, volume));
-    }
-  }, [volume]);
-
-  useEffect(() => {
-    let raf;
-    let smoothBass = 0;
-    const smoothBars = Array(26).fill(2);
-
-    const tick = () => {
-      if (isPlaying && analyserRef.current) {
-        const analyser = analyserRef.current;
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteFrequencyData(data);
-
-        // Sub-bass & kick bins (bins 1..5 -> ~40Hz - 220Hz)
-        const rawSub = (data[1] * 1.2 + data[2] * 1.15 + data[3] + data[4] * 0.8) / 4.15;
-        const normSub = Math.max(0, (rawSub - 95) / 145);
-        const punch = Math.pow(Math.min(1, normSub), 1.5);
-        smoothBass = punch > smoothBass ? smoothBass + (punch - smoothBass) * 0.55 : smoothBass * 0.84;
-        setBassLevel(smoothBass);
-
-        // 26 center-weighted real frequency bars
-        const nextBars = Array.from({ length: 26 }, (_, i) => {
-          const distFromCenter = Math.abs(i - 12.5) / 12.5;
-          const bin = Math.min(data.length - 1, Math.floor(distFromCenter * 38) + 1);
-          const raw = data[bin] / 255;
-          const shaped = Math.pow(raw, 1.35) * (1 - distFromCenter * 0.45);
-          const target = Math.max(2, Math.round(shaped * 32));
-          smoothBars[i] += (target - smoothBars[i]) * (target > smoothBars[i] ? 0.5 : 0.22);
-          return smoothBars[i];
-        });
-        setSpectrum([...nextBars]);
-      } else {
-        smoothBass *= 0.8;
-        setBassLevel(smoothBass < 0.01 ? 0 : smoothBass);
-        setSpectrum(Array(26).fill(2));
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [isPlaying]);
-
-  const refreshAll = async () => {
-    try {
-      const res = await fetch(`${AZURACAST_NOWPLAYING_API}?t=${Date.now()}`, { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        const song = data?.now_playing?.song || {};
-        const tStr = (song.title || "Live Broadcast").trim();
-        const aStr = (song.artist || "Independent Artist Radio").trim();
-        const sid = `${tStr}::${aStr}`;
-        const nextSong = data?.playing_next?.song;
-        const nextStr =
-          nextSong?.title && nextSong.title.trim().toLowerCase() !== tStr.toLowerCase()
-            ? `${nextSong.title} — ${nextSong.artist || ""}`
-            : "";
-
-        setNowPlaying({
-          songId: sid,
-          title: tStr,
-          artist: aStr,
-          art: song.art || "/iar-logo.png",
-          history: (data?.song_history || []).slice(0, 12),
-          nextTitle: nextStr,
-          elapsed: data?.now_playing?.elapsed || 0,
-          duration: data?.now_playing?.duration || 0,
-        });
-
-        const f = await fetchTrackFire(sid);
-        setFireCount(f.count);
-        setHasVotedFire(f.voted);
-      }
-    } catch {}
-    const feed = await fetchTickerFeed();
-    if (feed.length > 0) setShoutouts(feed);
-  };
-
-  useEffect(() => {
-    refreshAll();
-    const id = setInterval(refreshAll, 10000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    if (nowPlaying.duration > 0 && nowPlaying.elapsed >= 0) {
-      const ms = Math.max(3000, (nowPlaying.duration - nowPlaying.elapsed + 2) * 1000);
-      const t = setTimeout(refreshAll, ms);
-      return () => clearTimeout(t);
-    }
-  }, [nowPlaying.songId, nowPlaying.elapsed, nowPlaying.duration]);
-
-  const addFire = async () => {
-    if (!nowPlaying.songId || hasVotedFire) return;
-    setHasVotedFire(true);
-    setFireCount((c) => c + 1);
-    await voteTrackFire(nowPlaying.songId);
-    const f = await fetchTrackFire(nowPlaying.songId);
-    setFireCount((c) => Math.max(c, f.count));
-  };
-
-  const submitShoutout = async (name, message) => {
-    const ok = await postLiveShoutout(name, message);
-    if (ok) await refreshAll();
-    return ok;
-  };
-
-  const togglePlay = async () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (isPlaying) {
-      a.pause();
-      return;
-    }
-    if (!ctxRef.current) {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AC();
-        const src = ctx.createMediaElementSource(a);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = 0.72;
-        src.connect(analyser);
-        analyser.connect(ctx.destination);
-        ctxRef.current = ctx;
-        analyserRef.current = analyser;
-      } catch {}
-    }
-    if (ctxRef.current && ctxRef.current.state === "suspended") {
-      try {
-        await ctxRef.current.resume();
-      } catch {}
-    }
-    // Use same-origin /stream relay for true Web Audio frequency analysis, fallback to direct stream if needed
-    a.src = `/stream?t=${Date.now()}`;
-    try {
-      await a.play();
-    } catch {
-      a.src = `${AZURACAST_STREAM_URL}?t=${Date.now()}`;
-      try {
-        await a.play();
-      } catch {}
-    }
-  };
-
-  const pauseRadioForMedia = () => {
-    if (audioRef.current && !audioRef.current.paused) audioRef.current.pause();
-  };
-
-  return (
-    <RadioContext.Provider
-      value={{
-        isPlaying,
-        togglePlay,
-        pauseRadioForMedia,
-        volume,
-        setVolume,
-        nowPlaying,
-        fireCount,
-        hasVotedFire,
-        addFire,
-        shoutouts,
-        submitShoutout,
-        bassLevel,
-        spectrum,
-        refreshAll,
-      }}
-    >
-      {children}
-    </RadioContext.Provider>
-  );
+export function getBrowserId() {
+  let id = localStorage.getItem("iar_uuid");
+  if (!id || id.length !== 36) {
+    id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+    });
+    localStorage.setItem("iar_uuid", id);
+  }
+  return id;
 }
 
-export const useRadio = () => useContext(RadioContext);
+export function hasLocalVote(k) {
+  try { return !!JSON.parse(localStorage.getItem("iar_voted_tracks") || "{}")[k]; } catch { return false; }
+}
+
+export function setLocalVote(k) {
+  try { const v = JSON.parse(localStorage.getItem("iar_voted_tracks") || "{}"); v[k] = true; localStorage.setItem("iar_voted_tracks", JSON.stringify(v)); } catch {}
+}
+
+export async function fetchTrackFire(trackKey) {
+  if (!trackKey) return { count: 0, voted: false };
+  const lv = hasLocalVote(trackKey);
+  try {
+    const parts = trackKey.split("::");
+    const baseTitle = (parts[0] || "").split("/")[0].split("(")[0].trim();
+    const altKey = parts.length === 2 ? `${parts[1]}::${parts[0]}` : trackKey;
+    const filter = baseTitle.length > 3 ? `or=(track_key.eq.${encodeURIComponent(trackKey)},track_key.eq.${encodeURIComponent(altKey)},track_key.ilike.${encodeURIComponent(baseTitle + "%")})` : `eq.${encodeURIComponent(trackKey)}`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?${filter}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    if (!res.ok) return { count: lv ? 1 : 0, voted: lv };
+    const rows = await res.json();
+    const rc = Array.isArray(rows) ? rows.length : 0;
+    const bid = getBrowserId();
+    const rv = Array.isArray(rows) && rows.some((r) => r.browser_id === bid);
+    if (rv) setLocalVote(trackKey);
+    const isVoted = lv || rv;
+    return { count: isVoted ? Math.max(rc, 1) : rc, voted: isVoted };
+  } catch { return { count: lv ? 1 : 0, voted: lv }; }
+}
+export async function voteTrackFire(trackKey) {
+  if (!trackKey || hasLocalVote(trackKey)) return;
+  setLocalVote(trackKey);
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ track_key: trackKey, browser_id: getBrowserId() }),
+    });
+  } catch {}
+}
+
+export async function fetchTickerFeed() {
+  const parts = [];
+  try {
+    const r1 = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?select=track_key`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    if (r1.ok) {
+      const rows = await r1.json();
+      if (Array.isArray(rows) && rows.length) {
+        const c = {};
+        rows.forEach((x) => { if (x.track_key) c[x.track_key] = (c[x.track_key] || 0) + 1; });
+        const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+        if (top) { const p = top.split("::"); parts.push(`👑 #1 LEADER: ${p[1] || ""} - ${p[0] || ""} (🔥 ${c[top]})`); }
+      }
+    }
+    const r2 = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts?select=message&order=created_at.desc&limit=50`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    if (r2.ok) {
+      const srows = await r2.json();
+      if (Array.isArray(srows)) {
+        const seen = new Set();
+        srows.forEach((s) => {
+          const m = (s.message || "").trim();
+          const k = m.toLowerCase();
+          if (m && !seen.has(k)) { seen.add(k); parts.push(`💬 ${m.toUpperCase()}`); }
+        });
+      }
+    }
+  } catch {}
+  return parts;
+}
+
+export async function postLiveShoutout(name, message) {
+  const msg = (message || "").trim();
+  const who = (name || "").trim();
+  if (msg.length < 2) return false;
+  const combined = who ? `${who}: ${msg}` : msg;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ message: combined.slice(0, 140) }),
+    });
+    return res.ok;
+  } catch { return false; }
+}
