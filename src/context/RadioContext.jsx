@@ -10,19 +10,9 @@ export function RadioProvider({ children }) {
   const [hasVotedFire, setHasVotedFire] = useState(false);
   const [shoutouts, setShoutouts] = useState([]);
   const [bassLevel, setBassLevel] = useState(0);
-  const [spectrum, setSpectrum] = useState(() => Array(48).fill(8));
+  const [spectrum, setSpectrum] = useState(() => Array(48).fill(6));
   const [nowPlaying, setNowPlaying] = useState({ songId: "", title: "Independent Artist Radio", artist: "24/7 Live Stage", art: "/iar-logo.png", history: [], nextTitle: "", elapsed: 0, duration: 0 });
-  useEffect(() => {
-    const a = new Audio();
-    a.preload = "none";
-    a.volume = volume;
-    audioRef.current = a;
-    const p1 = () => setIsPlaying(true);
-    const p2 = () => setIsPlaying(false);
-    a.addEventListener("play", p1);
-    a.addEventListener("pause", p2);
-    return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); };
-  }, []);
+  useEffect(() => { const a = new Audio(); a.preload = "none"; a.volume = volume; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
   useEffect(() => {
     let raf, t = 0;
@@ -36,10 +26,7 @@ export function RadioProvider({ children }) {
           const wave = Math.abs(Math.sin(t * 2.1 + i * 0.55) * 0.65 + Math.cos(t * 1.3 - i * 0.35) * 0.35);
           return Math.max(6, Math.round((wave * 0.75 + beat * 0.45) * env * 100));
         }));
-      } else {
-        setBassLevel(0);
-        setSpectrum(Array(48).fill(6));
-      }
+      } else { setBassLevel(0); setSpectrum(Array(48).fill(6)); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -54,16 +41,7 @@ export function RadioProvider({ children }) {
         const tStr = (song.title || "Live Broadcast").trim();
         const aStr = (song.artist || "Independent Artist Radio").trim();
         const sid = `${tStr}::${aStr}`;
-        setNowPlaying({
-          songId: sid,
-          title: song.title || "Independent Artist Radio",
-          artist: song.artist || "24/7 Live Stage",
-          art: song.art || "/iar-logo.png",
-          history: (data?.song_history || []).slice(0, 12),
-          nextTitle: data?.playing_next?.song?.title ? `${data.playing_next.song.title} — ${data.playing_next.song.artist || ""}` : "",
-          elapsed: data?.now_playing?.elapsed || 0,
-          duration: data?.now_playing?.duration || 0,
-        });
+        setNowPlaying({ songId: sid, title: tStr, artist: aStr, art: song.art || "/iar-logo.png", history: (data?.song_history || []).slice(0, 12), nextTitle: data?.playing_next?.song?.title ? `${data.playing_next.song.title} — ${data.playing_next.song.artist || ""}` : "", elapsed: data?.now_playing?.elapsed || 0, duration: data?.now_playing?.duration || 0 });
         const f = await fetchTrackFire(sid);
         setFireCount(f.count);
         setHasVotedFire(f.voted);

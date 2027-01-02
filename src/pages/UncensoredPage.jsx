@@ -1,89 +1,51 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Flame, ShieldAlert, ArrowLeft, Sparkles } from 'lucide-react';
-import { pb, getFileUrl } from '../lib/pb';
-import { useRadio } from '../context/RadioContext';
-
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Flame, ArrowLeft, Play, Tv } from "lucide-react";
+import { pb, getFileUrl } from "../lib/pb";
+import { useRadio } from "../context/RadioContext";
+const TALLY_URL = "https://" + "tally.so/r/q5GkGG";
 export default function UncensoredPage() {
   const { pauseRadioForMedia } = useRadio();
-  const [verified, setVerified] = useState(() => localStorage.getItem('iar_18_plus') === 'true');
+  const [verified, setVerified] = useState(() => sessionStorage.getItem("iar_18_ok") === "1");
   const [videos, setVideos] = useState([]);
-  const [activeVideo, setActiveVideo] = useState(null);
-  const [fireMap, setFireMap] = useState({});
-
+  const [activeVid, setActiveVid] = useState(null);
   useEffect(() => {
-    pb.collection('videos').getFullList({ filter: 'status = "approved"', expand: 'artist', sort: '-created' })
-      .then((items) => { setVideos(items); if (items.length > 0) setActiveVideo(items[0]); }).catch(() => {});
+    pb.collection("videos").getList(1, 30, { filter: "is_uncensored = true", sort: "-created" }).then((r) => {
+      setVideos(r.items);
+      if (r.items.length > 0) setActiveVid(r.items[0]);
+    }).catch(() => {});
   }, []);
-
-  const getEmbedUrl = (url) => {
-    if (!url) return '';
-    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
-    return yt ? `https://youtube.com{yt[1]}?autoplay=1` : url;
-  };
-
+  const enterUncensored = () => { sessionStorage.setItem("iar_18_ok", "1"); setVerified(true); pauseRadioForMedia(); };
   if (!verified) {
     return (
-      <div className="relative z-10 mx-auto max-w-lg px-4 pb-28 pt-14">
-        <div className="rounded-3xl border-2 border-zinc-600 bg-zinc-950/95 p-8 text-center shadow-[0_0_60px_rgba(255,60,0,0.25)]">
-          <div className="mx-auto inline-block -rotate-2 rounded-lg border-2 border-amber-400 bg-black px-3 py-1 text-xs font-black tracking-widest text-amber-400">RAW • UNFILTERED • NO ALGORITHM</div>
-          <ShieldAlert className="mx-auto mt-4 h-12 w-12 text-red-500" />
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-white">IAR UNCENSORED (18+)</h1>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-300">
-            Zero corporate censorship. Raw street visuals, explicit lyrics, and unfiltered independent art for grown folks only. Confirm you are 18+ to enter.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <button onClick={() => { localStorage.setItem('iar_18_plus', 'true'); setVerified(true); }} className="rounded-xl bg-gradient-to-r from-red-600 to-amber-500 px-6 py-3 text-xs font-black uppercase tracking-wider text-black">
-              I Am 18+ — Enter Uncensored
-            </button>
-            <Link to="/" className="rounded-xl border border-white/20 px-6 py-3 text-xs font-bold text-white/80 hover:bg-white/10">Back to Main Stage</Link>
+      <div className="relative z-10 mx-auto flex min-h-[75vh] max-w-2xl items-center justify-center px-4 py-12">
+        <div className="w-full rounded-3xl border border-red-500/45 bg-gradient-to-b from-[#1a0509] via-[#090408] to-black p-8 text-center shadow-[0_0_80px_rgba(220,38,38,0.3)] sm:p-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-red-500/60 bg-red-600/20 px-4 py-1 text-xs font-black tracking-widest text-red-200">🔞 18+ MATURE AUDIENCE</span>
+          <h1 className="mt-5 text-3xl font-black tracking-wide text-white sm:text-5xl">IAR UNCENSORED</h1>
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">This channel features explicit lyrics, provocative visuals, and uncut independent music videos intended strictly for viewers 18 years of age or older. <strong className="text-white">If mainstream won&apos;t show it, bring it to IAR.</strong></p>
+          <div className="mt-7 flex flex-col items-center gap-3">
+            <button type="button" onClick={enterUncensored} className="w-full max-w-md rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-red-500 px-8 py-4 text-sm font-black tracking-wider text-white shadow-[0_0_35px_rgba(239,68,68,0.85)] transition hover:scale-[1.02]">I AM 18+ — ENTER UNCENSORED</button>
+            <Link to="/" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-white/60 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /><span>Return to Main Stage</span></Link>
           </div>
         </div>
       </div>
     );
   }
-
   return (
-    <div className="relative z-10 mx-auto max-w-5xl space-y-6 px-4 pb-28 pt-6">
-      <div className="rounded-3xl border-2 border-zinc-700 bg-zinc-950/95 p-5 shadow-2xl sm:p-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-          <div>
-            <div className="inline-block -rotate-1 rounded bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-black">IAR UNCENSORED • UNFILTERED • 18+</div>
-            <h1 className="mt-1.5 text-2xl font-black text-white sm:text-3xl">{activeVideo?.title || 'IAR Uncensored Street Stage'}</h1>
-            <p className="text-xs font-bold text-amber-400">{activeVideo?.expand?.artist?.artist_name || 'Algorithm-Free Independent Creators'}</p>
-          </div>
-          {activeVideo && (
-            <button onClick={() => setFireMap((m) => ({ ...m, [activeVideo.id]: (m[activeVideo.id] || 0) + 1 }))} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-400/15 px-4 py-2 text-xs font-black text-amber-300">
-              <Flame className="h-4 w-4 text-orange-500" /><span>{fireMap[activeVideo.id] || 0} FIRE</span>
-            </button>
-          )}
-        </div>
-        <div className="aspect-video w-full overflow-hidden rounded-2xl border-2 border-zinc-800 bg-black">
-          {!activeVideo ? (
-            <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-              <p className="text-base font-black text-white">RAW STREET STAGE READY</p>
-              <p className="mt-1 max-w-md text-xs text-zinc-400">Pro artists drop explicit, unedited music videos here with zero shadowbans.</p>
-            </div>
-          ) : activeVideo.video_file ? (
-            <video controls onPlay={pauseRadioForMedia} src={getFileUrl(activeVideo, activeVideo.video_file)} className="h-full w-full" />
-          ) : (
-            <iframe src={getEmbedUrl(activeVideo.external_video_url)} title={activeVideo.title} allow="autoplay; fullscreen" allowFullScreen onLoad={pauseRadioForMedia} className="h-full w-full" />
-          )}
-        </div>
-        {videos.length > 0 && (
-          <div className="mt-5 space-y-2">
-            {videos.map((vid, idx) => (
-              <button key={vid.id} onClick={() => { pauseRadioForMedia(); setActiveVideo(vid); }} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-bold ${activeVideo?.id === vid.id ? 'border-amber-400 bg-amber-400/15 text-white' : 'border-zinc-800 bg-black text-zinc-300'}`}>
-                <span>{idx + 1}. {vid.title}</span><span className="text-amber-400">{activeVideo?.id === vid.id ? 'ON AIR' : 'WATCH ▶'}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link to="/studio?tab=pro" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 px-5 py-2.5 text-xs font-black uppercase text-black"><Sparkles className="h-4 w-4" /><span>Submit 18+ Video (Pro)</span></Link>
-          <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white"><ArrowLeft className="h-4 w-4" /><span>Back to Main Stage</span></Link>
-        </div>
+    <div className="relative z-10 mx-auto max-w-6xl space-y-8 px-4 pb-20 pt-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/40 bg-gradient-to-r from-red-950/60 via-black to-black p-4">
+        <div className="flex items-center gap-3"><Flame className="h-6 w-6 text-red-500" /><div><h1 className="text-xl font-black tracking-wide text-white sm:text-2xl">IAR UNCENSORED (18+)</h1><p className="text-xs text-red-200/80">If mainstream won&apos;t show it, bring it to IAR.</p></div></div>
+        <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border border-red-400/60 bg-red-600/20 px-4 py-2 text-xs font-black text-white hover:bg-red-600/40">+ SUBMIT UNCUT VIDEO</a>
       </div>
+      {activeVid ? (
+        <div className="overflow-hidden rounded-3xl border border-red-500/40 bg-black shadow-2xl">
+          <video key={activeVid.id} controls autoPlay playsInline onPlay={pauseRadioForMedia} src={activeVid.video_file ? getFileUrl(activeVid, activeVid.video_file) : activeVid.external_video_url} className="aspect-video w-full bg-black" />
+          <div className="flex items-center justify-between p-4"><div><h2 className="text-lg font-black text-white">{activeVid.title}</h2><div className="text-xs font-bold text-red-400">{activeVid.artist_name || "IAR Uncensored"}</div></div><span className="rounded-full bg-red-600/25 px-3 py-1 text-[10px] font-black text-red-200">18+ UNCUT</span></div>
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-red-500/30 bg-black/70 p-10 text-center space-y-3"><Tv className="mx-auto h-10 w-10 text-red-400" /><h2 className="text-xl font-black text-white">Uncut Visual Channel Ready</h2><p className="mx-auto max-w-md text-sm text-white/70">Upload your first 18+ uncut music video in your <Link to="/studio" className="font-bold text-red-400 underline">Artist Studio</Link> or submit via Tally to air it here.</p></div>
+      )}
+      {videos.length > 0 && (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{videos.map((v) => (<button key={v.id} type="button" onClick={() => { setActiveVid(v); pauseRadioForMedia(); }} className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${activeVid?.id === v.id ? "border-red-500 bg-red-950/40" : "border-white/15 bg-black/70 hover:border-red-400/50"}`}><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-600/25 text-red-400"><Play className="h-5 w-5 fill-current" /></div><div className="min-w-0 flex-1"><div className="truncate text-sm font-black text-white">{v.title}</div><div className="truncate text-xs text-white/65">{v.artist_name || "IAR Uncensored"}</div></div></button>))}</div>)}
     </div>
   );
 }
