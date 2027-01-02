@@ -206,7 +206,8 @@ export default function DirectoryPage() {
                       if (e.currentTarget.src !== a.fallbackImg) e.currentTarget.src = a.fallbackImg;
                       else e.currentTarget.src = "/iar-logo.png";
                     }}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover object-[50%_15%] transition duration-300 group-hover:scale-105"
+
                   />
                   {a.isVip && (
                     <span className="absolute left-2 top-2 rounded-full border border-amber-300 bg-black/85 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-300">
