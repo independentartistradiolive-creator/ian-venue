@@ -52,5 +52,5 @@ export default function IarWaveCanvas() {
     }
   }, [isPlaying, spectrum, bassLevel]);
 
-  return <canvas ref={cvRef} width={340} height={36} className="pointer-events-none mt-1.5 block h-[36px] w-[340px]" />;
+    return <canvas ref={cvRef} width={340} height={36} className="pointer-events-none mt-1.5 block h-[30px] w-[225px] max-w-full md:h-[36px] md:w-[340px]" />;
 }
