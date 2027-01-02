@@ -4,6 +4,7 @@ import { fetchTrackFire, voteTrackFire, fetchLiveShoutouts, postLiveShoutout } f
 const RadioContext = createContext(null);
 export function RadioProvider({ children }) {
   const audioRef = useRef(null);
+  const ctxRef = useRef(null);
   const analyserRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.85);
@@ -11,21 +12,37 @@ export function RadioProvider({ children }) {
   const [hasVotedFire, setHasVotedFire] = useState(false);
   const [shoutouts, setShoutouts] = useState([]);
   const [bassLevel, setBassLevel] = useState(0);
-  const [spectrum, setSpectrum] = useState(() => Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((1 - Math.abs(i - 35.5) / 40) * 28))));
+  const [spectrum, setSpectrum] = useState(() => Array(48).fill(4));
   const [nowPlaying, setNowPlaying] = useState({ songId: "", title: "Independent Artist Radio", artist: "24/7 Live Stage", art: "/iar-logo.png", history: [], nextTitle: "", elapsed: 0, duration: 0 });
-  useEffect(() => { const a = new Audio(); a.crossOrigin = "anonymous"; a.preload = "none"; a.volume = volume; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
+  useEffect(() => {
+    const a = new Audio();
+    a.crossOrigin = "anonymous";
+    a.preload = "none";
+    a.volume = volume;
+    audioRef.current = a;
+    const p1 = () => setIsPlaying(true);
+    const p2 = () => setIsPlaying(false);
+    a.addEventListener("play", p1);
+    a.addEventListener("pause", p2);
+    return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); };
+  }, []);
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
   useEffect(() => {
-    let raf, phase = 0;
+    let raf;
     const tick = () => {
-      phase += 0.16;
-      if (isPlaying) {
-        const pulse = (Math.sin(phase) + 1) * 0.5;
-        setBassLevel(pulse * 0.95);
-        setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(12, Math.round((Math.abs(Math.sin(phase * (1.5 + (i % 7) * 0.25) + i * 0.48)) * 0.85 + 0.15) * (1 - Math.abs(i - 35.5) / 42) * 100))));
+      if (isPlaying && analyserRef.current) {
+        const data = new Uint8Array(analyserRef.current.frequencyBinCount);
+        analyserRef.current.getByteFrequencyData(data);
+        const bass = (data[1] + data[2] + data[3]) / 3;
+        setBassLevel(bass / 255);
+        setSpectrum(Array.from({ length: 48 }, (_, i) => {
+          const idx = Math.floor((i / 48) * 64) + 1;
+          const envelope = 1 - Math.abs(i - 23.5) / 27;
+          return Math.max(4, Math.round((data[idx] / 255) * envelope * 105));
+        }));
       } else {
         setBassLevel(0);
-        setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((1 - Math.abs(i - 35.5) / 40) * 24))));
+        setSpectrum(Array(48).fill(4));
       }
       raf = requestAnimationFrame(tick);
     };
@@ -61,7 +78,28 @@ export function RadioProvider({ children }) {
   useEffect(() => { refreshAll(); const id = setInterval(refreshAll, 15000); return () => clearInterval(id); }, []);
   const addFire = async () => { if (!nowPlaying.songId || hasVotedFire) return; setHasVotedFire(true); setFireCount((c) => c + 1); await voteTrackFire(nowPlaying.songId); const f = await fetchTrackFire(nowPlaying.songId); setFireCount(f.count); };
   const submitShoutout = async (name, message) => { const ok = await postLiveShoutout(name, message); if (ok) await refreshAll(); return ok; };
-  const togglePlay = async () => { const a = audioRef.current; if (!a) return; if (isPlaying) { a.pause(); } else { a.src = `${AZURACAST_STREAM_URL}?t=${Date.now()}`; try { await a.play(); } catch {} } };
+  const togglePlay = async () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (isPlaying) { a.pause(); return; }
+    if (!ctxRef.current) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const src = ctx.createMediaElementSource(a);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.82;
+        src.connect(analyser);
+        analyser.connect(ctx.destination);
+        ctxRef.current = ctx;
+        analyserRef.current = analyser;
+      } catch {}
+    }
+    if (ctxRef.current && ctxRef.current.state === "suspended") { try { await ctxRef.current.resume(); } catch {} }
+    a.src = `${AZURACAST_STREAM_URL}?t=${Date.now()}`;
+    try { await a.play(); } catch {}
+  };
   const pauseRadioForMedia = () => { if (audioRef.current && !audioRef.current.paused) audioRef.current.pause(); };
   return <RadioContext.Provider value={{ isPlaying, togglePlay, pauseRadioForMedia, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts, submitShoutout, bassLevel, spectrum }}>{children}</RadioContext.Provider>;
 }
