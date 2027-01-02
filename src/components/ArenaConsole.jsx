@@ -1,15 +1,17 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Play, Pause, Volume2, VolumeX, Music, Share2, Check, PhoneCall, CloudUpload } from "lucide-react";
 import { useRadio } from "../context/RadioContext";
-const TALLY_URL = 'https://tally.so';
+const EXT_SUBMIT_URL = '';
 export default function ArenaConsole({ onOpenRequest }) {
   const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, addFire, shoutouts, spectrum } = useRadio();
   const [copied, setCopied] = useState(false);
   const [showVol, setShowVol] = useState(false);
   const handleShare = async () => { const d = { title: "Independent Artist Radio", text: "Tune in 24/7 to Independent Artist Radio!", url: window.location.origin }; if (navigator.share) { try { await navigator.share(d); } catch {} } else { navigator.clipboard?.writeText(window.location.origin); setCopied(true); setTimeout(() => setCopied(false), 2000); } };
-  const liveFeed = shoutouts.map((r) => `${r.name ? r.name + ": " : ""}${r.message || r.shoutout || r.text || r.content || r.body || ""}`).filter(Boolean).join("   •   ");
+  const liveFeed = shoutouts.map((r) => r.message || "").filter(Boolean).join("   •   ");
   const ticker = `${liveFeed ? "💬 " + liveFeed + "   •   " : ""}♫ SUBMIT YOUR MUSIC • REQUEST A SONG • SEND A SHOUTOUT • SUPPORT INDIE ARTISTS   •   ${nowPlaying.nextTitle ? "UP NEXT: " + nowPlaying.nextTitle.toUpperCase() + "   •   " : ""}`;
   const recentThree = nowPlaying.history.slice(0, 3);
+  const submitBtnInner = (<><CloudUpload className="mb-0.5 h-7 w-7 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.6)] transition group-hover:text-cyan-300" /><span className="text-[11px] font-black leading-tight tracking-wider text-white">SUBMIT<br/>YOUR MUSIC</span></>);
   return (
     <div className="relative mx-auto w-full max-w-[1380px]">
       <div className="relative w-full overflow-hidden rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,1)]">
@@ -33,17 +35,14 @@ export default function ArenaConsole({ onOpenRequest }) {
                       <img src="/iar-fire-mascot.gif" alt="Fire" className="h-8 w-8 rounded-full object-cover" /><span>{fireCount}</span>
                     </button>
                     <div className="h-14 w-px bg-white/20" />
-                    <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center justify-center px-1 text-center transition hover:scale-105">
-                      <CloudUpload className="mb-0.5 h-7 w-7 text-white transition group-hover:text-cyan-300" />
-                      <span className="text-[11px] font-black leading-tight tracking-wider text-white">SUBMIT<br/>YOUR MUSIC</span>
-                    </a>
+                    {EXT_SUBMIT_URL ? (<a href={EXT_SUBMIT_URL} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center justify-center px-1 text-center transition hover:scale-105">{submitBtnInner}</a>) : (<Link to="/studio" className="group flex flex-col items-center justify-center px-1 text-center transition hover:scale-105">{submitBtnInner}</Link>)}
                   </div>
                 </div>
-                <div className="relative flex h-9 items-center justify-between gap-[2px] px-1">
-                  <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-gradient-to-r from-red-500 via-fuchsia-400 to-cyan-400 opacity-85" />
-                  {spectrum.map((v, i) => (<span key={i} style={{ height: `${v}%` }} className={`relative z-10 w-[2px] rounded-full transition-all duration-75 ${i < 30 ? "bg-gradient-to-b from-amber-200 via-red-500 to-amber-200 shadow-[0_0_6px_rgba(255,60,0,0.95)]" : i < 42 ? "bg-gradient-to-b from-pink-200 via-fuchsia-500 to-pink-200 shadow-[0_0_6px_rgba(232,121,249,0.95)]" : "bg-gradient-to-b from-white via-cyan-400 to-white shadow-[0_0_6px_rgba(0,210,255,0.95)]"}`} />))}
+                <div className="relative flex h-11 items-center justify-between gap-[2px] px-1">
+                  <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-gradient-to-r from-red-500 via-fuchsia-400 to-cyan-400 shadow-[0_0_14px_rgba(236,72,153,0.95)]" />
+                  {spectrum.map((v, i) => (<span key={i} style={{ height: `${v}%` }} className={`relative z-10 w-[3px] rounded-full transition-all duration-75 ${i < 30 ? "bg-gradient-to-b from-yellow-200 via-orange-500 to-yellow-200 shadow-[0_0_10px_#ff4500,0_0_18px_#ff0000]" : i < 42 ? "bg-gradient-to-b from-white via-fuchsia-400 to-white shadow-[0_0_10px_#ff00d4,0_0_18px_#d946ef]" : "bg-gradient-to-b from-white via-cyan-300 to-white shadow-[0_0_10px_#00f0ff,0_0_18px_#0284c7]"}`} />))}
                 </div>
-                <div className="relative flex items-center justify-between rounded-full border-2 border-red-500/75 bg-gradient-to-r from-red-950/65 via-black/95 to-cyan-950/65 px-5 py-1.5 shadow-[0_0_24px_rgba(239,68,68,0.3)]">
+                <div className="relative flex items-center justify-between rounded-full border-2 border-red-500/80 bg-gradient-to-r from-red-950/70 via-[#070910] to-cyan-950/70 px-5 py-1.5 shadow-[0_0_26px_rgba(239,68,68,0.35)]">
                   <button onClick={() => onOpenRequest("")} className="inline-flex items-center gap-2 text-left text-[11px] font-black leading-tight tracking-wider text-white transition hover:text-cyan-300"><Music className="h-5 w-5 shrink-0 text-white" /><span>REQUEST /<br/>SHOUTOUT</span></button>
                   <div className="relative flex items-center gap-2 border-l border-white/20 pl-4">
                     <button onClick={() => setShowVol(!showVol)} onDoubleClick={() => setVolume(volume > 0 ? 0 : 0.85)} className="text-white hover:text-cyan-300" title="Volume">{volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
@@ -82,7 +81,7 @@ export default function ArenaConsole({ onOpenRequest }) {
               <a href="sms:+16513173966" className="text-white" title="Call / Text Shoutout"><PhoneCall className="h-4 w-4" /></a>
               <button onClick={addFire} className="inline-flex items-center gap-1 text-xs font-black text-amber-200"><img src="/iar-fire-mascot.gif" alt="" className="h-5 w-5 rounded-full" /><span>{fireCount}</span></button>
             </div>
-            <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="block rounded-full border border-white/25 bg-zinc-900 py-2 text-center text-xs font-black text-white">☁️ SUBMIT YOUR MUSIC</a>
+            {EXT_SUBMIT_URL ? (<a href={EXT_SUBMIT_URL} target="_blank" rel="noopener noreferrer" className="block rounded-full border border-white/25 bg-zinc-900 py-2 text-center text-xs font-black text-white">☁️ SUBMIT YOUR MUSIC</a>) : (<Link to="/studio" className="block rounded-full border border-white/25 bg-zinc-900 py-2 text-center text-xs font-black text-white">☁️ SUBMIT YOUR MUSIC</Link>)}
           </div>
         </div>
       </div>

@@ -49,7 +49,7 @@ export function RadioProvider({ children }) {
       if (isPlaying) {
         const pulse = (Math.sin(phase) + 1) * 0.5;
         setBassLevel(pulse * 0.9);
-        setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((Math.abs(Math.sin(phase * (1.35 + (i % 7) * 0.22) + i * 0.42)) * 0.88 + 0.12) * (1 - Math.abs(i - 35.5) / 40) * 100))));
+        setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(12, Math.round((Math.abs(Math.sin(phase * (1.5 + (i % 7) * 0.25) + i * 0.48)) * 0.85 + 0.15) * (1 - Math.abs(i - 35.5) / 42) * 100))));
       } else { setBassLevel(0); setSpectrum(Array.from({ length: 72 }, (_, i) => Math.max(8, Math.round((1 - Math.abs(i - 35.5) / 40) * 28)))); }
       raf = requestAnimationFrame(tick);
     };
