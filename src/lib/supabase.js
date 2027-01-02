@@ -14,7 +14,7 @@ export async function fetchTrackFire(trackKey) {
   if (!trackKey) return { count: 0, voted: false };
   const lv = hasLocalVote(trackKey);
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=eq.${encodeURIComponent(trackKey)}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    const altKey = trackKey.includes("::") ? trackKey.split("::").reverse().join("::") : trackKey; const filter = altKey !== trackKey ? `in.(${encodeURIComponent(trackKey)},${encodeURIComponent(altKey)})` : `eq.${encodeURIComponent(trackKey)}`; const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=${filter}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
     if (!res.ok) return { count: lv ? 1 : 0, voted: lv };
     const rows = await res.json();
     const rc = Array.isArray(rows) ? rows.length : 0;
