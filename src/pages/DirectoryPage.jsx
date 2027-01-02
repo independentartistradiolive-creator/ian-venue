@@ -4,9 +4,10 @@ import { Search, Crown, Flame, ExternalLink, Sparkles, X, Shuffle } from "lucide
 import { pb, getFileUrl } from "../lib/pb";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/supabase";
 
-const GH_OWNER = "independentartistradiolive-creator";
-const ROSTER_JSON_URL = `https://githubusercontent.com{GH_OWNER}/iar-radio-app/main/artists.json`;
-const ROSTER_IMG_BASE = `https://${GH_OWNER}.github.io/iar-radio-app/artists`;
+const GH_RAW = ["https:/", "https://githubusercontent.com", "independentartistradiolive-creator", "iar-radio-app", "main"].join("/");
+const GH_PAGES = ["https:/", "independentartistradiolive-creator.github.io", "iar-radio-app"].join("/");
+const ROSTER_JSON_URL = `${GH_RAW}/artists.json`;
+const ROSTER_IMG_BASE = `${GH_PAGES}/artists`;
 
 const shuffle = (arr) => {
   const a = [...arr];
