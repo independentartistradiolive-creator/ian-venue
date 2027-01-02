@@ -73,35 +73,48 @@ export default function ArenaConsole({ onOpenRequest }) {
             <div className="grid grid-cols-3 gap-3">{recentThree.map((item, idx) => (<button key={idx} type="button" onClick={() => onOpenRequest(item?.song?.title || "")} className={`flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 bg-black/90 px-3.5 py-2.5 text-left shadow-xl transition hover:scale-[1.01] ${idx === 0 ? "border-red-500" : idx === 1 ? "border-amber-400" : "border-cyan-400"}`}><img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-white/25 object-cover" /><div className="min-w-0 flex-1"><div className="truncate text-sm font-black text-white">{item?.song?.title}</div><div className="truncate text-xs font-bold text-white/80">{item?.song?.artist}</div></div></button>))}</div>
           </div>
         </div>
-        <div className="relative overflow-hidden rounded-3xl border-2 border-red-500/50 bg-[radial-gradient(circle_at_top_left,rgba(220,38,38,0.28),transparent_48%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.28),transparent_48%),#060811] p-4 shadow-[0_20px_60px_rgba(0,0,0,0.95)] md:hidden">
-          <div className="relative z-10 space-y-3.5">
-            <div className="iar-ticker-mask overflow-hidden rounded-full border border-amber-400/50 bg-black/90 px-3 py-1"><div className="animate-marquee text-xs font-extrabold text-amber-300"><span className="pr-12">{ticker}</span><span className="pr-12">{ticker}</span></div></div>
-            <div className="flex items-center gap-3.5">
-              <button type="button" onClick={() => onOpenRequest("")} className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-white/30 shadow-2xl"><img src={nowPlaying.art || "/iar-logo.png"} alt="" className="h-full w-full object-cover" /></button>
-              <div className="min-w-0 flex-1 space-y-1">
+                <div className="relative w-full overflow-hidden rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,1)] md:hidden">
+          <img src="/iar-mobile-shell.png" alt="IAR Mobile Main Stage" className="pointer-events-none block w-full select-none object-cover" />
+          <div style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.05})` }} className="pointer-events-none absolute left-[1%] top-[4%] h-[24%] w-[24%] rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.85)_0%,transparent_72%)] mix-blend-screen blur-lg" />
+          <div style={{ opacity: 0.25 + bassLevel * 0.75, transform: `scale(${1 + bassLevel * 0.05})` }} className="pointer-events-none absolute right-[1%] top-[4%] h-[24%] w-[24%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.85)_0%,transparent_72%)] mix-blend-screen blur-lg" />
+          <div className="absolute inset-x-[11.5%] top-[25.5%] bottom-[8.5%] z-20 flex flex-col justify-between py-2">
+            <div className="iar-ticker-mask shrink-0 overflow-hidden rounded-full border border-amber-400/50 bg-black/95 px-3 py-1">
+              <div className="animate-marquee text-[11px] font-extrabold text-amber-300"><span className="pr-12">{ticker}</span><span className="pr-12">{ticker}</span></div>
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => onOpenRequest("")} className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-white/30 shadow-2xl"><img src={nowPlaying.art || "/iar-logo.png"} alt="" className="h-full w-full object-cover" /></button>
+              <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="text-[9px] font-black uppercase tracking-[0.2em] text-red-400">● ON AIR • LIVE</div>
-                <div className="truncate text-lg font-black text-white">{nowPlaying.title}</div>
+                <div className="truncate text-base font-black text-white">{nowPlaying.title}</div>
                 <div className="truncate text-xs font-bold text-cyan-300">{nowPlaying.artist}</div>
                 <div className="flex items-center gap-2 pt-1">
-                  <button type="button" onClick={addFire} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-black text-white ${hasVotedFire ? "border-amber-400 bg-red-900/90" : "border-red-500 bg-black/85"}`}><img src="/iar-fire-mascot.gif" alt="" className="h-5 w-5 rounded-full" /><span>{fireCount}</span></button>
-                  <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/85 px-3 py-1 text-[10px] font-black text-white"><CloudUpload className="h-3.5 w-3.5 text-cyan-300" /><span>SUBMIT MUSIC</span></a>
+                  <button type="button" onClick={addFire} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-black text-white ${hasVotedFire ? "border-amber-400 bg-red-900/90" : "border-red-500 bg-black/85"}`}><img src="/iar-fire-mascot.gif" alt="" className="h-4 w-4 rounded-full" /><span>{fireCount}</span></button>
+                  <a href={TALLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/85 px-2.5 py-0.5 text-[9px] font-black text-white"><CloudUpload className="h-3 w-3 text-cyan-300" /><span>SUBMIT</span></a>
                 </div>
               </div>
             </div>
             <div className="flex justify-center"><IarWaveCanvas /></div>
-            <div className="flex items-center justify-between rounded-full border-2 border-red-500/75 bg-black/90 px-3.5 py-2">
-              <button type="button" onClick={() => onOpenRequest("")} className="text-white"><Music className="h-5 w-5" /></button>
-              <button type="button" onClick={cycleVol} className="inline-flex items-center gap-1 text-[11px] font-black text-white">{volume === 0 ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}<span>{Math.round(volume * 100)}%</span></button>
-              <button type="button" onClick={togglePlay} className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_20px_rgba(239,68,68,0.95)]">{isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}</button>
-              <button type="button" onClick={handleHotlineClick} className="text-white"><PhoneCall className="h-5 w-5" /></button>
-              <button type="button" onClick={handleShare} className="text-white">{copied ? <Check className="h-5 w-5 text-green-400" /> : <Share2 className="h-5 w-5" />}</button>
+            <div className="flex items-center justify-between rounded-full border-2 border-red-500/75 bg-gradient-to-r from-red-950/60 via-black to-cyan-950/60 px-3 py-1.5">
+              <button type="button" onClick={() => onOpenRequest("")} className="text-white"><Music className="h-4 w-4" /></button>
+              <button type="button" onClick={cycleVol} className="inline-flex items-center gap-1 text-[10px] font-black text-white">{volume === 0 ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}<span>{Math.round(volume * 100)}%</span></button>
+              <button type="button" onClick={togglePlay} className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[0_0_20px_rgba(239,68,68,0.95)]">{isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}</button>
+              <button type="button" onClick={handleHotlineClick} className="text-white"><PhoneCall className="h-4 w-4" /></button>
+              <button type="button" onClick={handleShare} className="text-white">{copied ? <Check className="h-4 w-4 text-green-400" /> : <Share2 className="h-4 w-4" />}</button>
             </div>
-            <div className="space-y-1.5 pt-1">
-              <div className="text-center text-[10px] font-black italic uppercase tracking-[0.25em] text-white/80">Recently Played</div>
-              <div className="space-y-2">{recentThree.map((item, idx) => (<button key={idx} type="button" onClick={() => onOpenRequest(item?.song?.title || "")} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-black/90 p-2.5 text-left ${idx === 0 ? "border-red-500/80" : idx === 1 ? "border-amber-400/80" : "border-cyan-400/80"}`}><img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" /><div className="min-w-0 flex-1"><div className="truncate text-xs font-black text-white">{item?.song?.title}</div><div className="truncate text-[11px] text-white/75">{item?.song?.artist}</div></div></button>))}</div>
+            <div className="space-y-1.5">
+              <div className="text-center text-[9px] font-black italic uppercase tracking-[0.25em] text-white/85">Recently Played</div>
+              <div className="space-y-1.5">
+                {recentThree.map((item, idx) => (
+                  <button key={idx} type="button" onClick={() => onOpenRequest(item?.song?.title || "")} className={`flex w-full items-center gap-2.5 rounded-xl border-2 bg-black/90 px-2.5 py-1.5 text-left ${idx === 0 ? "border-red-500/80" : idx === 1 ? "border-amber-400/80" : "border-cyan-400/80"}`}>
+                    <img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                    <div className="min-w-0 flex-1"><div className="truncate text-xs font-black text-white">{item?.song?.title}</div><div className="truncate text-[10px] text-white/75">{item?.song?.artist}</div></div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
+
       </div>
       {hotlineOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"><div className="w-full max-w-sm rounded-3xl border border-amber-400/50 bg-[#090c14] p-6 text-center shadow-2xl"><div className="flex items-center justify-between"><span className="text-xs font-black uppercase tracking-widest text-amber-300">Studio Shoutout Line</span><button type="button" onClick={() => setHotlineOpen(false)} className="rounded-full bg-white/10 p-1 text-white"><X className="h-4 w-4" /></button></div><div className="mt-4 text-2xl font-black text-white">651-317-3966</div><p className="mt-1 text-xs text-white/65">Call or text our Google Voice studio line.</p><div className="mt-4 flex flex-col gap-2"><button type="button" onClick={() => { navigator.clipboard?.writeText("651-317-3966"); setNumCopied(true); setTimeout(() => setNumCopied(false), 2000); }} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-red-600 to-amber-500 py-2.5 text-xs font-black text-black"><Copy className="h-4 w-4" /><span>{numCopied ? "COPIED 651-317-3966!" : "COPY NUMBER"}</span></button><button type="button" onClick={() => { window.location.href = "sms:+16513173966"; }} className="w-full rounded-full border border-cyan-400/50 bg-cyan-950/30 py-2 text-xs font-black text-cyan-200">OPEN SMS APP</button></div></div></div>)}
     </div>
