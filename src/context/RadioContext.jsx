@@ -1,19 +1,19 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { AZURACAST_NOWPLAYING_API, AZURACAST_STREAM_URL } from "../lib/pb";
-import { fetchTrackFire, voteTrackFire, fetchLiveShoutouts, postLiveShoutout } from "../lib/supabase";
+import { fetchTrackFire, voteTrackFire, fetchTickerFeed, postLiveShoutout } from "../lib/supabase";
 const RadioContext = createContext(null);
 export function RadioProvider({ children }) {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.85);
+  const [volume, setVolume] = useState(0.5);
   const [fireCount, setFireCount] = useState(0);
   const [hasVotedFire, setHasVotedFire] = useState(false);
   const [shoutouts, setShoutouts] = useState([]);
   const [bassLevel, setBassLevel] = useState(0);
   const [spectrum, setSpectrum] = useState(() => Array(48).fill(6));
   const [nowPlaying, setNowPlaying] = useState({ songId: "", title: "Independent Artist Radio", artist: "24/7 Live Stage", art: "/iar-logo.png", history: [], nextTitle: "", elapsed: 0, duration: 0 });
-  useEffect(() => { const a = new Audio(); a.preload = "none"; a.volume = volume; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
-  useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
+  useEffect(() => { const a = new Audio(); a.preload = "none"; a.volume = 0.25; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
+  useEffect(() => { if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, volume * volume)); }, [volume]);
   useEffect(() => {
     let raf, t = 0;
     const tick = () => {
@@ -47,8 +47,8 @@ export function RadioProvider({ children }) {
         setHasVotedFire(f.voted);
       }
     } catch {}
-    const sList = await fetchLiveShoutouts();
-    if (sList.length > 0) setShoutouts(sList);
+    const feed = await fetchTickerFeed();
+    if (feed.length > 0) setShoutouts(feed);
   };
   useEffect(() => { refreshAll(); const id = setInterval(refreshAll, 15000); return () => clearInterval(id); }, []);
   const addFire = async () => { if (!nowPlaying.songId || hasVotedFire) return; setHasVotedFire(true); setFireCount((c) => c + 1); await voteTrackFire(nowPlaying.songId); const f = await fetchTrackFire(nowPlaying.songId); setFireCount(f.count); };

@@ -10,8 +10,8 @@ export default function ArenaConsole({ onOpenRequest }) {
   const [hotlineOpen, setHotlineOpen] = useState(false);
   const handleShare = async () => { const d = { title: "Independent Artist Radio", text: "Tune in 24/7 to Independent Artist Radio!", url: window.location.origin }; if (navigator.share) { try { await navigator.share(d); } catch {} } else { navigator.clipboard?.writeText(window.location.origin); setCopied(true); setTimeout(() => setCopied(false), 2000); } };
   const handleHotlineClick = () => { const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if (isMobile) { window.location.href = "sms:+16513173966"; } else { setHotlineOpen(true); } };
-  const liveFeed = shoutouts.map((r) => r.message || "").filter(Boolean).join("   •   ");
-  const ticker = `${liveFeed ? "💬 " + liveFeed + "   •   " : ""}♫ SUBMIT YOUR MUSIC • REQUEST A SONG • SEND A SHOUTOUT • SUPPORT INDIE ARTISTS   •   ${nowPlaying.nextTitle ? "UP NEXT: " + nowPlaying.nextTitle.toUpperCase() + "   •   " : ""}`;
+  const liveFeed = shoutouts.map((r) => (typeof r === "string" ? r : r.message || "")).filter(Boolean).join("   •   ");
+  const ticker = `${liveFeed ? liveFeed + "   •   " : ""}♫ SUBMIT YOUR MUSIC • REQUEST A SONG • SEND A SHOUTOUT • SUPPORT INDIE ARTISTS   •   ${nowPlaying.nextTitle ? "UP NEXT: " + nowPlaying.nextTitle.toUpperCase() + "   •   " : ""}`;
   const recentThree = nowPlaying.history.slice(0, 3);
   const wavePointsTop = spectrum.map((v, i) => `${(i / (spectrum.length - 1)) * 600},${24 - (v / 100) * 21}`).join(" ");
   const wavePointsBot = spectrum.map((v, i) => `${(i / (spectrum.length - 1)) * 600},${24 + (v / 100) * 21}`).join(" ");
