@@ -65,7 +65,7 @@ export async function fetchTickerFeed() {
         if (top) { const p = top.split("::"); parts.push(`👑 #1 LEADER: ${p[1] || ""} - ${p[0] || ""} (🔥 ${c[top]})`); }
       }
     }
-    const r2 = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts?select=*&order=created_at.desc&limit=50`, { cache: "no-store", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+      const r2 = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts?select=*&order=id.desc&limit=50`, { cache: "no-store", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     if (r2.ok) {
       const srows = await r2.json();
       if (Array.isArray(srows)) {
