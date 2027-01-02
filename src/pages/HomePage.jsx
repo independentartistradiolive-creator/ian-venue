@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, X, Flame, RotateCcw, Send, Music } from "lucide-react";
+import { ArrowRight, X, Flame, Send, Music } from "lucide-react";
 import ArenaConsole from "../components/ArenaConsole";
 import { useRadio } from "../context/RadioContext";
 import { pb, getFileUrl } from "../lib/pb";
 const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export default function HomePage() {
-  const { nowPlaying, submitShoutout } = useRadio();
+  const { submitShoutout } = useRadio();
   const [spotlights, setSpotlights] = useState([]);
   const [reqOpen, setReqOpen] = useState(false);
   const [reqTracks, setReqTracks] = useState([]);
@@ -22,13 +22,9 @@ export default function HomePage() {
   const filtered = reqTracks.filter((t) => `${t?.song?.title || ""} ${t?.song?.artist || ""}`.toLowerCase().includes(reqSearch.toLowerCase()));
   const glows = ["border-red-500/60 from-red-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(239,68,68,0.3)]", "border-cyan-400/60 from-cyan-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(34,211,238,0.3)]", "border-amber-400/60 from-amber-950/75 via-black/90 to-black shadow-[0_0_30px_rgba(245,158,11,0.3)]"];
   return (
-    <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 px-4 pb-20 pt-2 sm:px-6">
+    <div className="relative z-10 mx-auto max-w-[1440px] space-y-8 px-4 pb-20 pt-2 sm:px-6">
       <ArenaConsole onOpenRequest={openRequestModal} />
       <div className="mx-auto h-1 max-w-6xl rounded-full bg-gradient-to-r from-red-500/70 via-white/30 to-cyan-400/70 blur-[1px]" />
-      <section className="space-y-4">
-        <div className="flex items-center justify-between"><div className="flex items-center gap-2.5"><span className="h-5 w-1 rounded-full bg-cyan-400" /><h2 className="text-lg font-black italic tracking-wider text-white sm:text-xl">RECENTLY PLAYED</h2></div><span className="text-xs font-bold uppercase tracking-wider text-white/55">Tap any track to request again</span></div>
-        {nowPlaying.history.length > 0 && (<div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{nowPlaying.history.slice(0, 8).map((item, idx) => (<button key={idx} onClick={() => openRequestModal(item?.song?.title || "")} className="group flex items-center gap-3.5 rounded-2xl border border-white/15 bg-[#080b14]/90 p-3 text-left transition hover:-translate-y-0.5 hover:border-cyan-400/60"><img src={item?.song?.art || "/iar-logo.png"} alt="" className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover" /><div className="min-w-0 flex-1"><div className="truncate text-sm font-black text-white">{item?.song?.title}</div><div className="truncate text-xs font-bold text-cyan-300">{item?.song?.artist}</div><div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-orange-400"><RotateCcw className="h-3 w-3" /><span>Request Again</span></div></div></button>))}</div>)}
-      </section>
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5"><span className="h-5 w-1 rounded-full bg-red-500" /><h2 className="text-lg font-black italic tracking-wider text-white sm:text-xl">FEATURED ARTIST WORLDS</h2></div>
