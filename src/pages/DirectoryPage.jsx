@@ -9,6 +9,9 @@ const GH_RAW = "https://" + String.fromCharCode(114, 97, 119, 46, 103, 105, 116,
 const GH_PAGES = "https://independentartistradiolive-creator." + String.fromCharCode(103, 105, 116, 104, 117, 98, 46, 105, 111) + "/iar-radio-app";
 const ROSTER_JSON_URL = `${GH_RAW}/artists.json`;
 const ROSTER_IMG_BASE = `${GH_PAGES}/artists`;
+const AZ_REQ_URL = "https://yesstreaming.net";
+
+const cleanStr = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -45,7 +48,8 @@ export default function DirectoryPage() {
       fetch(ROSTER_JSON_URL).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       pb.collection("artists").getList(1, 200, { filter: 'status = "approved"' }).then((r) => r.items).catch(() => []),
       fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?select=track_key`, { headers: { apikey: SUPABASE_KEY } }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    ]).then(([jsonList, pbList, fireRows]) => {
+      fetch(AZ_REQ_URL).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]).then(([jsonList, pbList, fireRows, azCatalog]) => {
       const pbMap = {};
       (Array.isArray(pbList) ? pbList : []).forEach((p) => { pbMap[(p.artist_name || "").trim().toLowerCase()] = p; });
 
@@ -93,9 +97,29 @@ export default function DirectoryPage() {
         .slice(0, 5)
         .map((k, idx) => {
           const [title, artist] = k.split("::");
+          const cleanTitle = (title || k).trim();
           const artistName = (artist || "Independent Artist").trim();
-          const match = merged.find((m) => artistName.toLowerCase().includes(m.name.toLowerCase()) || m.name.toLowerCase().includes(artistName.toLowerCase()));
-          return { rank: idx + 1, title: (title || k).trim(), artist: artistName, votes: counts[k], art: match?.img || "/iar-logo.png", artistObj: match || null };
+          const primaryArtist = artistName.split(/feat\.?|ft\.?|&|,|x\b/i)[0].trim();
+
+          const azMatch = (Array.isArray(azCatalog) ? azCatalog : []).find(
+            (item) => cleanStr(item?.song?.title) === cleanStr(cleanTitle)
+          );
+          const azArt = azMatch?.song?.art && !azMatch.song.art.includes("generic_song") ? azMatch.song.art : "";
+
+          const match = merged.find((m) => {
+            const mClean = cleanStr(m.name);
+            const aClean = cleanStr(primaryArtist);
+            return mClean && aClean && (aClean.includes(mClean) || mClean.includes(aClean));
+          });
+
+          return {
+            rank: idx + 1,
+            title: cleanTitle,
+            artist: artistName,
+            votes: counts[k],
+            art: azArt || match?.img || "/iar-logo.png",
+            artistObj: match || null,
+          };
         });
 
       setTopFive(ranked);
@@ -107,6 +131,7 @@ export default function DirectoryPage() {
     if (filterMode === "vip" && !a.isVip) return false;
     return `${a.name} ${a.tagline} ${a.bio}`.toLowerCase().includes(query.toLowerCase());
   });
+
   return (
     <div className="relative z-10 mx-auto max-w-[1380px] space-y-8 px-4 pb-24 pt-4 sm:px-6">
       <ChampionStage topFive={topFive} onSelectTrack={(t) => t?.artistObj && setSelected(t.artistObj)} />
