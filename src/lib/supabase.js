@@ -3,11 +3,10 @@ export const SUPABASE_KEY = '';
 export function getBrowserId() { let id = localStorage.getItem("iar_browser_id"); if (!id) { id = "br_" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("iar_browser_id", id); } return id; }
 export function hasLocalVote(k) { try { return JSON.parse(localStorage.getItem("iar_voted_tracks") || "{}")[k] === true; } catch { return false; } }
 export function setLocalVote(k) { try { const m = JSON.parse(localStorage.getItem("iar_voted_tracks") || "{}"); m[k] = true; localStorage.setItem("iar_voted_tracks", JSON.stringify(m)); } catch {} }
-export async function fetchTrackFire(trackKey, altKey = "") {
+export async function fetchTrackFire(trackKey) {
   if (!SUPABASE_URL || !trackKey) return { count: 0, voted: false };
   try {
-    const keys = altKey && altKey !== trackKey ? `in.(${encodeURIComponent(trackKey)},${encodeURIComponent(altKey)})` : `eq.${encodeURIComponent(trackKey)}`;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=${keys}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=eq.${encodeURIComponent(trackKey)}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     if (!res.ok) return { count: hasLocalVote(trackKey) ? 1 : 0, voted: hasLocalVote(trackKey) };
     const rows = await res.json();
     const bid = getBrowserId();

@@ -23,7 +23,7 @@ export function RadioProvider({ children }) {
         setBassLevel(beat);
         setSpectrum(Array.from({ length: 48 }, (_, i) => {
           const env = Math.max(0, 1 - Math.abs(i - 23.5) / 24);
-          const wave = Math.abs(Math.sin(t * 2.1 + i * 0.55) * 0.65 + Math.cos(t * 1.3 - i * 0.35) * 0.35);
+          const wave = Math.abs(Math.sin(t * 2.4 + i * 0.95) * 0.65 + Math.cos(t * 1.3 - i * 0.35) * 0.35);
           return Math.max(6, Math.round((wave * 0.75 + beat * 0.45) * env * 100));
         }));
       } else { setBassLevel(0); setSpectrum(Array(48).fill(6)); }

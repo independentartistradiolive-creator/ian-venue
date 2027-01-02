@@ -6,7 +6,7 @@ export default function ArenaConsole({ onOpenRequest }) {
   const { isPlaying, togglePlay, volume, setVolume, nowPlaying, fireCount, hasVotedFire, addFire, shoutouts, spectrum } = useRadio();
   const [copied, setCopied] = useState(false);
   const [numCopied, setNumCopied] = useState(false);
-  const [showVol, setShowVol] = useState(false);
+  const volSteps = [0, 0.25, 0.5, 0.75, 1]; const cycleVol = () => { const idx = volSteps.findIndex((s) => Math.abs(s - volume) < 0.05); const next = volSteps[(idx + 1) % volSteps.length]; setVolume(next); };
   const [hotlineOpen, setHotlineOpen] = useState(false);
   const handleShare = async () => { const d = { title: "Independent Artist Radio", text: "Tune in 24/7 to Independent Artist Radio!", url: window.location.origin }; if (navigator.share) { try { await navigator.share(d); } catch {} } else { navigator.clipboard?.writeText(window.location.origin); setCopied(true); setTimeout(() => setCopied(false), 2000); } };
   const handleHotlineClick = () => { const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if (isMobile) { window.location.href = "sms:+16513173966"; } else { setHotlineOpen(true); } };
