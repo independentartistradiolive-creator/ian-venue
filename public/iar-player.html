@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Independent Artist Radio • Live 24/7</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iar-logo.png">
+<link rel="apple-touch-icon" href="iar-logo.png">
+<link rel="preload" as="image" href="iar-player-shell.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="hotline-frame.jpg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;min-height:100vh;background:#07080b;color:#fff;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;overflow-x:hidden}
+.iar-app-wrap{width:100%;max-width:440px;margin:0 auto;padding:10px 10px 16px;display:flex;flex-direction:column;align-items:center}
+#iar-skin-deck{position:relative;width:100%;aspect-ratio:944/1280;margin:0 auto;background-color:#0b0c10;background-image:url('iar-player-shell.jpg');background-size:100% 100%;background-repeat:no-repeat;border-radius:18px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.95)}
+.iar-overlay-art{position:absolute;top:28.4%;left:11.4%;width:31.8%;aspect-ratio:1/1;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.8)}
+.iar-overlay-np{position:absolute;top:28.2%;left:46.5%;right:11%;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
+.iar-live-pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:linear-gradient(90deg,#1e222b,#0f1117);border:1px solid #cbd5e1;padding:2px 9px;border-radius:12px;font-size:clamp(8px,2.2vw,10px);font-weight:800;letter-spacing:.7px;color:#f8fafc;box-shadow:0 0 10px rgba(148,163,184,.35)}
+.iar-dot{width:6px;height:6px;border-radius:50%;background:#ef4444;animation:iarDotPulse 1.1s infinite}
+.iar-np-sub{font-size:clamp(8px,2.1vw,10px);font-weight:800;color:#cbd5e1;letter-spacing:.8px;margin-top:4px}
+.iar-np-title{width:100%;font-size:clamp(12px,3.6vw,15px);font-weight:800;line-height:1.15;margin-top:1px;white-space:nowrap;overflow:hidden}
+.iar-np-title.scroll span{display:inline-block;padding-left:100%;animation:iarNpMarquee 16s linear infinite}
+.iar-np-artist{width:100%;font-size:clamp(11.5px,3.1vw,14px);font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden}
+.iar-np-artist.scroll span{display:inline-block;padding-left:100%;animation:iarNpMarquee 16s linear infinite}
+#iar-wave-cv{width:100%;height:16px;margin-top:3px;display:block}
+.iar-np-ticker{width:100%;overflow:hidden;white-space:nowrap;margin-top:2px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#iar-np-tick-txt{display:inline-block;padding-left:100%;font-size:clamp(10px,2.7vw,12px);font-weight:800;letter-spacing:.6px;color:#fde047;text-shadow:0 0 8px rgba(250,204,21,.65);animation:iarNpMarquee 38s linear infinite}
+.iar-shout-bar{display:flex;gap:6px;margin-bottom:8px}
+#iar-shout-in{flex:1;padding:8px 10px;border-radius:9px;background:#0d1016;border:1.5px solid #64748b;color:#fff;font-size:12px;outline:none}
+#iar-shout-btn{padding:8px 12px;border-radius:9px;background:linear-gradient(180deg,#334155,#12151c);border:1.5px solid #fde047;color:#fde047;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+@keyframes iarNpMarquee{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.iar-overlay-controls{position:absolute;top:52.8%;left:9.5%;right:9.5%;height:10.5%;display:flex;align-items:center;justify-content:space-between}
+.iar-vol-zone{width:34%;height:76%;background:transparent;border:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0 2px}
+#iar-vol-label{font-size:clamp(9px,2.4vw,11px);font-weight:800;color:#e2e8f0}
+.iar-orb-zone{width:54px;height:54px;background:transparent;border:none;box-shadow:none;color:#f8fafc;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 0 12px rgba(255,255,255,.75),0 2px 6px rgba(0,0,0,.95);flex-shrink:0;transition:transform .12s ease}
+.iar-orb-zone:active{transform:scale(.95)}
+.iar-right-zone{width:36%;height:78%;display:flex;align-items:center;justify-content:space-between;gap:5px;padding-right:2px}
+.iar-mascot-zone{display:flex;align-items:center;gap:3px;background:linear-gradient(180deg,#1e222b,#0b0d12);border:1px solid #94a3b8;border-radius:9px;padding:3px 6px 3px 3px;color:#fff;cursor:pointer;flex-shrink:0}
+.iar-mascot-zone.voted{background:linear-gradient(180deg,#2d3340,#11141c);border-color:#fde047}
+#iar-mascot-still,#iar-mascot-pic{width:26px;height:26px;object-fit:contain;mix-blend-mode:screen;display:block}
+.iar-fire-meta{display:flex;flex-direction:column;line-height:.95;text-align:left}
+#iar-fire-total{font-size:clamp(10px,2.7vw,12.5px);font-weight:900;color:#ffbe3b}
+.iar-fire-meta small{font-size:6px;font-weight:800;color:#cbd5e1}
+.iar-req-trigger{width:36px;height:36px;border-radius:10px;background:radial-gradient(circle at 35% 25%,#475569 0%,#1a1e26 55%,#090b0f 100%);border:1.5px solid #e2e8f0;color:#f8fafc;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1.5px 2px rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.9),0 0 12px rgba(148,163,184,.38),0 4px 10px rgba(0,0,0,.85);transition:transform .12s ease}
+.iar-req-trigger:active{transform:scale(.94)}
+.iar-overlay-history{position:absolute;top:69.6%;left:11.2%;right:11.2%;height:17.8%;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden}
+.iar-hist-row{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(148,163,184,.16),rgba(10,12,18,.9));border:1px solid rgba(148,163,184,.42);border-radius:10px;padding:6px 9px;min-width:0}
+.iar-hist-row img{width:38px;height:38px;border-radius:7px;object-fit:cover;flex-shrink:0}
+.iar-hist-info{min-width:0;flex:1}
+.iar-hist-t{font-size:clamp(11.5px,3.1vw,13.5px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iar-hist-a{font-size:clamp(10px,2.6vw,11.5px);color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iar-overlay-share{position:absolute;bottom:4.5%;left:26%;width:48%;height:6.2%;background:transparent;border:none;border-radius:20px;cursor:pointer;color:#e2e8f0;font-size:11px;font-weight:800}
+.iar-req-modal{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);z-index:999999;display:none;align-items:center;justify-content:center;padding:14px}
+.iar-req-modal.open{display:flex}
+.iar-req-card{width:100%;max-width:410px;max-height:82vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1b1f27 0%,#090b0f 100%);border:2px solid #cbd5e1;border-radius:18px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 18px 40px rgba(0,0,0,.96)}
+.iar-req-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.iar-req-head h3{margin:0;font-size:15px;font-weight:900;letter-spacing:.9px;color:#f8fafc}
+.iar-req-close{width:30px;height:30px;border-radius:50%;background:#1e222b;border:1.5px solid #cbd5e1;color:#fff;font-weight:900;cursor:pointer}
+#iar-req-search{width:100%;padding:9px 12px;border-radius:10px;background:#0d1016;border:1.5px solid #64748b;color:#fff;font-size:13px;margin-bottom:8px;outline:none}
+#iar-req-status{font-size:11.5px;font-weight:800;color:#fde047;min-height:16px;margin-bottom:6px;text-align:center}
+.iar-req-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.iar-req-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.3);border-radius:10px;padding:7px 9px}
+.iar-req-item-info{min-width:0;flex:1}
+.iar-req-item-t{font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iar-req-item-a{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iar-req-send{padding:6px 11px;border-radius:8px;background:linear-gradient(180deg,#2c323f,#12151c);border:1px solid #cbd5e1;color:#fff;font-size:10px;font-weight:900;letter-spacing:.6px;cursor:pointer;flex-shrink:0}
+.iar-req-send:disabled{opacity:.45;cursor:default}
+.iar-app-links{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin-top:10px}
+.iar-pill-row{display:flex;gap:8px;justify-content:center;width:100%}
+.iar-app-pill{flex:1;padding:10px 10px;border-radius:999px;background:linear-gradient(180deg,#252a34,#0b0d12);border:1.5px solid #cbd5e1;color:#f8fafc;font-size:clamp(9.5px,2.6vw,11px);font-weight:900;letter-spacing:.6px;text-decoration:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.9);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.iar-hotline-box{position:relative;width:100%;aspect-ratio:1.9/1;margin-top:-24px;mix-blend-mode:lighten;background-color:transparent;background-image:url('hotline-frame.jpg');background-size:100% 100%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;padding:14% 12%;text-decoration:none;cursor:pointer;transition:transform .12s ease}
+.iar-hotline-box:active{transform:scale(.98)}
+.iar-hotline-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%}
+#iar-hotline-msg{font-size:clamp(10px,2.8vw,11.5px);font-weight:900;letter-spacing:.5px;line-height:1.18;color:#f8fafc;text-shadow:0 0 8px rgba(125,211,252,.75);min-height:26px;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+.iar-hotline-num-row{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:3px}
+.iar-phone-neon{width:22px;height:22px;flex-shrink:0;animation:iarNeonFlicker 3.2s infinite}
+.iar-hotline-num{font-size:clamp(19px,5.3vw,23px);font-weight:900;letter-spacing:1.4px;line-height:1.1;background:linear-gradient(90deg,#ffbe3b 0%,#ffffff 50%,#7dd3fc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(255,158,44,.55))}
+@keyframes iarNeonFlicker{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1;filter:drop-shadow(0 0 7px #ff8c00) drop-shadow(0 0 16px #ff3b00)}20%,24%,55%{opacity:.32;filter:drop-shadow(0 0 2px #ff5500)}}
+@keyframes iarDotPulse{0%,100%{opacity:1}50%{opacity:.2}}
+</style>
+</head>
+<body>
+<div class="iar-app-wrap">
+<div id="iar-skin-deck">
+<div class="iar-overlay-np">
+<div class="iar-live-pill"><span class="iar-dot"></span> ON AIR • LIVE</div>
+<div class="iar-np-sub">NOW PLAYING</div>
+<div id="iar-np-title" class="iar-np-title"><span>Connecting...</span></div>
+<div id="iar-np-artist" class="iar-np-artist"><span>Independent Artist Radio</span></div>
+<canvas id="iar-wave-cv" width="220" height="24"></canvas>
+<div class="iar-np-ticker"><span id="iar-np-tick-txt">👑 VOTE FOR ARTIST OF THE MONTH • TAP <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 2px;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#cbd5e1"/><circle cx="18" cy="16" r="3" fill="#cbd5e1"/></svg> TO REQUEST A TRACK OR DROP A SHOUTOUT • #IARLIVE</span></div>
+</div>
+<img id="iar-np-art" class="iar-overlay-art" src="iar-logo.png" alt="Album Cover">
+<div class="iar-overlay-controls">
+<button id="iar-vol-trigger" class="iar-vol-zone" type="button" title="Adjust volume">
+<svg viewBox="0 0 64 36" width="50" height="28" aria-hidden="true">
+<path d="M6 13 H14 L24 5 V31 L14 23 H6 Z" fill="#f0f4fa"/>
+<g id="iar-mute-icon" style="display:none;" stroke="#ff4444" stroke-width="2.8" stroke-linecap="round">
+<line x1="31" y1="12" x2="41" y2="24"/><line x1="41" y1="12" x2="31" y2="24"/>
+</g>
+<path id="w-1" d="M30 13 Q34 18 30 23" fill="none" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round"/>
+<path id="w-2" d="M36 10 Q42 18 36 26" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round"/>
+<path id="w-3" d="M42 7 Q50 18 42 29" fill="none" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round"/>
+<path id="w-4" d="M48 4 Q58 18 48 32" fill="none" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
+<span id="iar-vol-label">50%</span>
+</button>
+<button id="iar-play-orb" class="iar-orb-zone" type="button" aria-label="Play or Pause">
+<span id="iar-orb-icon">▶</span>
+</button>
+<div class="iar-right-zone">
+<button id="iar-fire-react" class="iar-mascot-zone" type="button" title="Give this track Fire!">
+<canvas id="iar-mascot-still" width="26" height="26"></canvas><img id="iar-mascot-pic" alt="Fire" style="display:none;">
+<div class="iar-fire-meta"><span id="iar-fire-total">0</span><small>FIRE</small></div>
+</button>
+<button id="iar-req-open" class="iar-req-trigger" type="button" aria-label="Request a Song">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 18V5l12-2v13"/>
+<circle cx="6" cy="18" r="3" fill="#cbd5e1"/>
+<circle cx="18" cy="16" r="3" fill="#cbd5e1"/>
+</svg>
+</button>
+</div>
+</div>
+<div id="iar-history-slot" class="iar-overlay-history"><div class="iar-hist-row">Loading recent tracks...</div></div>
+<button id="iar-share-hotspot" class="iar-overlay-share" type="button" aria-label="Share Station"><span id="iar-share-toast"></span></button>
+<audio id="iar-radio-audio" preload="none"></audio>
+</div>
+<div class="iar-app-links">
+<button id="iar-install-btn" class="iar-app-pill" type="button" style="display:none;width:100%;">📲 INSTALL IAR APP</button>
+<div class="iar-pill-row">
+<a id="iar-btn-sub" class="iar-app-pill" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#cbd5e1"/><circle cx="18" cy="16" r="3" fill="#cbd5e1"/></svg> SUBMIT YOUR MUSIC</a>
+<a id="iar-btn-18" class="iar-app-pill" href="#" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#3b0a0e 0%,#0c0608 52%,#26070a 100%);border:1.5px solid #f87171;color:#fff1f2;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 18px rgba(239,68,68,.45),0 6px 18px rgba(0,0,0,.95);">🔞 WATCH IAR UNCENSORED (18+)</a>
+</div>
+<a class="iar-hotline-box" href="sms:+16513173966" aria-label="Text or call 651-317-3966 to vote or leave a voicemail shoutout">
+<div class="iar-hotline-inner">
+<div id="iar-hotline-msg">TEXT &amp; VOTE YOUR FAVORITE ARTIST HERE</div>
+<div class="iar-hotline-num-row">
+<svg class="iar-phone-neon" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+<path d="M14.05 2a9 9 0 0 1 8 7.94" stroke="#7dd3fc"/>
+<path d="M14.05 6A5 5 0 0 1 18 10" stroke="#7dd3fc"/>
+</svg>
+<div class="iar-hotline-num">651-317-3966</div>
+</div>
+</div>
+</a>
+</div>
+<div id="iar-req-modal" class="iar-req-modal" aria-hidden="true">
+<div class="iar-req-card">
+<div class="iar-req-head">
+<h3>🎵 REQUEST A TRACK</h3>
+<button id="iar-req-close" class="iar-req-close" type="button">✕</button>
+</div>
+<div class="iar-shout-bar">
+<input id="iar-shout-in" type="text" maxlength="85" placeholder="Drop a live on-air shoutout...">
+<button id="iar-shout-btn" type="button">💬 POST</button>
+</div>
+<input id="iar-req-search" type="search" placeholder="Search artist or song title...">
+<div id="iar-req-status"></div>
+<div id="iar-req-list" class="iar-req-list">Loading playable tracks...</div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var H=String.fromCharCode(104,116,116,112,115,58,47,47);
+var YS=H+"az11."+String.fromCharCode(121,101,115,115,116,114,101,97,109,105,110,103,46,110,101,116);
+var DIRECT_STREAM=YS+":8250/radio.mp3";
+var API_URLS=new Array(YS+"/api/nowplaying/independent_artist_radio_");
+var REQ_LIST_URL=YS+"/api/station/independent_artist_radio_/requests";
+var SUPABASE_URL=H+"bskpdhvspxovetrlhymh."+String.fromCharCode(115,117,112,97,98,97,115,101,46,99,111);
+var SUPABASE_KEY="sb_publishable_BtCCNVFbV1VykuL_kKePJw_4lMlXuCC";
+
+var mOrigSrc="iar-fire-mascot.gif",mTimer=null;
+var mascotPic=document.getElementById("iar-mascot-pic"),sc=document.getElementById("iar-mascot-still");
+mascotPic.src=mOrigSrc;
+function drawStill(){if(sc&&!sc.dataset.drawn&&mascotPic.complete&&mascotPic.naturalWidth){try{sc.getContext("2d").drawImage(mascotPic,0,0,26,26);sc.dataset.drawn="1";}catch(e){}}}
+mascotPic.onload=drawStill;drawStill();
+
+var audio=document.getElementById("iar-radio-audio"),playOrb=document.getElementById("iar-play-orb"),orbIcon=document.getElementById("iar-orb-icon"),volTrigger=document.getElementById("iar-vol-trigger"),volLabel=document.getElementById("iar-vol-label"),muteIcon=document.getElementById("iar-mute-icon"),fireReact=document.getElementById("iar-fire-react"),fireTotal=document.getElementById("iar-fire-total");
+var wavePaths=new Array(document.getElementById("w-1"),document.getElementById("w-2"),document.getElementById("w-3"),document.getElementById("w-4"));
+var steps=new Array(0,0.25,0.5,0.75,1),stepIdx=2,liveStreamUrl=DIRECT_STREAM,activeTrackKey="",waveKick=0,wt=0;
+
+var wc=document.getElementById("iar-wave-cv"),wx=wc.getContext("2d");
+var barsCount=22,vals=new Array(barsCount).fill(3);
+
+function miniBolt(x1,y1,x2,y2,disp){
+if(disp<2.5){wx.beginPath();wx.moveTo(x1,y1);wx.lineTo(x2,y2);wx.stroke();return;}
+var mx=(x1+x2)/2+(Math.random()-0.5)*disp,my=(y1+y2)/2+(Math.random()-0.5)*disp;
+miniBolt(x1,y1,mx,my,disp/2);miniBolt(mx,my,x2,y2,disp/2);
+}
+
+function drawWave(){
+wt+=0.065;waveKick*=0.88;
+var ww=wc.width,wh=wc.height,playing=!audio.paused;
+wx.clearRect(0,0,ww,wh);
+var beat=playing?Math.pow(Math.max(0,Math.sin(wt*1.7)),4):0;
+var gap=3.5,bw=(ww-(barsCount-1)*gap)/barsCount;
+for(var i=0;i<barsCount;i++){
+var norm=i/(barsCount-1),centerBoost=1-Math.abs(norm-0.5)*1.1,target=3;
+if(playing){var w1=Math.sin(wt*2.3-i*0.48),w2=Math.cos(wt*3.6+i*0.33);target=3.5+(Math.abs(w1*0.6+w2*0.4)*12+beat*6+waveKick*8)*Math.max(0.45,centerBoost);}
+else{target=3+waveKick*8*Math.max(0.45,centerBoost);}
+vals[i]+=(target-vals[i])*0.3;
+var bh=Math.min(wh-3,Math.max(3,vals[i])),bx=i*(bw+gap),by=wh-bh-1;
+var bGrad=wx.createLinearGradient(0,by,0,wh);
+bGrad.addColorStop(0,"#ffffff");bGrad.addColorStop(0.45,"#cbd5e1");bGrad.addColorStop(1,"#475569");
+wx.fillStyle=bGrad;wx.shadowColor="#ffffff";wx.shadowBlur=playing?(4+beat*8):0;
+wx.beginPath();if(wx.roundRect)wx.roundRect(bx,by,bw,bh,2);else wx.rect(bx,by,bw,bh);wx.fill();
+}
+if(playing&&(beat>0.82&&Math.random()<0.45||waveKick>0.5)){
+wx.save();wx.strokeStyle="rgba(255,255,255,0.9)";wx.lineWidth=1.4;wx.shadowColor="#ffffff";wx.shadowBlur=10;
+miniBolt(Math.random()*(ww*0.35),wh*0.45,ww*0.65+Math.random()*(ww*0.35),wh*0.45,12);wx.restore();
+}
+requestAnimationFrame(drawWave);
+}
+drawWave();
+
+function updateWaves(){var v=steps[stepIdx];audio.volume=v;volLabel.textContent=Math.round(v*100)+"%";muteIcon.style.display=stepIdx===0?"block":"none";wavePaths.forEach(function(p,i){p.style.opacity=i<stepIdx?"1":".18";});}
+volTrigger.addEventListener("click",function(){stepIdx=(stepIdx+1)%steps.length;updateWaves();});updateWaves();
+
+playOrb.addEventListener("click",function(){
+if(audio.paused){audio.src=liveStreamUrl;audio.volume=steps[stepIdx];audio.play().catch(function(){});orbIcon.textContent="❚❚";waveKick=1;}
+else{audio.pause();audio.src="";orbIcon.textContent="▶";}
+});
+
+function makeUuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r&0x3|0x8)).toString(16);});}
+var browserId=localStorage.getItem("iar_uuid");
+if(!browserId||browserId.length!==36){browserId=makeUuid();localStorage.setItem("iar_uuid",browserId);}
+function getLocalVotes(){try{return JSON.parse(localStorage.getItem("iar_voted_tracks")||"{}");}catch(e){return{};}}
+function setLocalVote(k){var v=getLocalVotes();v[k]=true;localStorage.setItem("iar_voted_tracks",JSON.stringify(v));}
+
+async function fetchFires(k){
+if(!k)return;
+var lv=!!getLocalVotes()[k];
+if(lv){fireReact.classList.add("voted");fireTotal.textContent=Math.max(parseInt(fireTotal.textContent||"0",10),1);}
+try{
+var res=await fetch(SUPABASE_URL+"/rest/v1/iar_track_fire?track_key=eq."+encodeURIComponent(k)+"&select=browser_id",{cache:"no-store",headers:{apikey:SUPABASE_KEY}});
+if(!res.ok)return;
+var rows=await res.json();
+var rc=Array.isArray(rows)?rows.length:0;
+var rv=Array.isArray(rows)&&rows.some(function(r){return r.browser_id===browserId;});
+if(rv)setLocalVote(k);
+var isVoted=lv||rv;
+fireReact.classList.toggle("voted",isVoted);
+fireTotal.textContent=isVoted?Math.max(rc,1):rc;
+}catch(e){}
+}
+
+fireReact.addEventListener("click",async function(){
+waveKick=1.2;
+if(sc){clearTimeout(mTimer);mascotPic.src=mOrigSrc+"?t="+Date.now();sc.style.display="none";mascotPic.style.display="block";mTimer=setTimeout(function(){mascotPic.style.display="none";sc.style.display="block";},1050);}
+if(!activeTrackKey||fireReact.classList.contains("voted"))return;
+fireReact.classList.add("voted");setLocalVote(activeTrackKey);
+fireTotal.textContent=parseInt(fireTotal.textContent||"0",10)+1;
+try{
+await fetch(SUPABASE_URL+"/rest/v1/iar_track_fire",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({track_key:activeTrackKey,browser_id:browserId})});
+fetchFires(activeTrackKey);
+}catch(e){}
+});
+var reqModal=document.getElementById("iar-req-modal"),reqList=document.getElementById("iar-req-list"),reqSearch=document.getElementById("iar-req-search"),reqStatus=document.getElementById("iar-req-status"),reqTimer=null;
+function drawReqRows(items){
+if(!Array.isArray(items)||!items.length){reqList.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">No matching tracks found.</div>';return;}
+reqList.innerHTML=items.slice(0,80).map(function(item){
+var s=item.song||{};
+return'<div class="iar-req-item"><div class="iar-req-item-info"><div class="iar-req-item-t">'+(s.title||"Track").replace(/</g,"&lt;")+'</div><div class="iar-req-item-a">'+(s.artist||"Artist").replace(/</g,"&lt;")+'</div></div><button class="iar-req-send" type="button" data-url="'+(item.request_url||"")+'">REQUEST</button></div>';
+}).join("");
+}
+async function loadReqCatalog(q){
+reqList.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">Searching station library...</div>';
+try{
+var url=REQ_LIST_URL+"?per_page=100"+(q?("&searchPhrase="+encodeURIComponent(q)):"");
+var res=await fetch(url,{cache:"no-store"});
+if(res.ok){var data=await res.json();drawReqRows(Array.isArray(data)?data:(data.rows||[]));}
+else{reqList.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">Song requests are currently paused.</div>';}
+}catch(e){reqList.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">Unable to load track list.</div>';}
+}
+reqList.addEventListener("click",async function(e){
+var btn=e.target.closest(".iar-req-send");if(!btn||btn.disabled)return;
+var url=btn.getAttribute("data-url");if(!url)return;
+btn.disabled=true;btn.textContent="SENDING...";
+try{
+var fullUrl=url.indexOf("http")===0?url:(YS+url);
+var res=await fetch(fullUrl,{method:"POST"});
+var data=await res.json().catch(function(){return{};});
+if(res.ok){reqStatus.textContent="✔ Track queued! Coming up shortly.";btn.textContent="QUEUED ✔";}
+else{reqStatus.textContent=data.message||"⏳ Please wait a few minutes before requesting again.";btn.disabled=false;btn.textContent="REQUEST";}
+}catch(err){reqStatus.textContent="⚠ Could not send request right now.";btn.disabled=false;btn.textContent="REQUEST";}
+});
+reqSearch.addEventListener("input",function(){var val=this.value.trim();clearTimeout(reqTimer);reqTimer=setTimeout(function(){loadReqCatalog(val);},300);});
+document.getElementById("iar-req-open").addEventListener("click",function(){reqModal.classList.add("open");reqStatus.textContent="";reqSearch.value="";loadReqCatalog("");});
+document.getElementById("iar-req-close").addEventListener("click",function(){reqModal.classList.remove("open");});
+reqModal.addEventListener("click",function(e){if(e.target===reqModal)reqModal.classList.remove("open");});
+
+async function syncTicker(){
+var parts=[];
+try{
+var r1=await fetch(SUPABASE_URL+"/rest/v1/iar_track_fire?select=track_key",{cache:"no-store",headers:{apikey:SUPABASE_KEY}});
+if(r1.ok){var rows=await r1.json();if(Array.isArray(rows)&&rows.length){var c={};rows.forEach(function(x){if(x.track_key)c[x.track_key]=(c[x.track_key]||0)+1;});var top=Object.keys(c).sort(function(a,b){return c[b]-c[a];})[0];if(top){var p=top.split("::");parts.push("👑 #1 LEADER: "+(p[1]||"")+" - "+(p[0]||"")+" (🔥 "+c[top]+")");}}}
+var r2=await fetch(SUPABASE_URL+"/rest/v1/iar_shoutouts?select=message&order=created_at.desc&limit=5",{cache:"no-store",headers:{apikey:SUPABASE_KEY}});
+if(r2.ok){var srows=await r2.json();if(Array.isArray(srows))srows.forEach(function(s){if(s.message)parts.push("💬 "+s.message.toUpperCase());});}
+}catch(e){}
+var noteSvg='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 2px;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#cbd5e1"/><circle cx="18" cy="16" r="3" fill="#cbd5e1"/></svg>';
+parts.push("TAP "+noteSvg+" TO REQUEST A TRACK OR DROP A SHOUTOUT • #IARLIVE");
+var el=document.getElementById("iar-np-tick-txt");
+if(el)el.innerHTML=parts.join(" • ");
+}
+var sBtn=document.getElementById("iar-shout-btn"),sIn=document.getElementById("iar-shout-in");
+if(sBtn&&sIn){sBtn.addEventListener("click",async function(){
+var msg=(sIn.value||"").trim();if(msg.length<2)return;
+sBtn.disabled=true;sBtn.textContent="...";
+try{
+var res=await fetch(SUPABASE_URL+"/rest/v1/iar_shoutouts",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({message:msg})});
+if(res.ok){sIn.value="";reqStatus.textContent="✔ Shoutout posted to the live on-air ticker!";syncTicker();}
+}catch(e){}
+sBtn.disabled=false;sBtn.textContent="💬 POST";
+});}
+syncTicker();setInterval(syncTicker,30000);
+
+var hMsgs=["TEXT & VOTE YOUR FAVORITE ARTIST HERE","DROP A VOICEMAIL TO SHOUT OUT YOUR FAVORITE ARTIST ON AIR"],hIdx=0,hEl=document.getElementById("iar-hotline-msg");
+if(hEl){setInterval(function(){hEl.style.opacity="0";setTimeout(function(){hIdx=(hIdx+1)%hMsgs.length;hEl.textContent=hMsgs[hIdx];hEl.style.opacity="1";},350);},3800);}
+
+function setMarqueeText(el,txt){
+if(!el)return;
+var cur=el.firstChild?el.firstChild.textContent:"";
+if(cur===txt&&el.dataset.init==="1")return;
+el.dataset.init="1";
+el.classList.remove("scroll");
+el.innerHTML="<span></span>";
+el.firstChild.textContent=txt;
+if(el.scrollWidth>el.clientWidth+2)el.classList.add("scroll");
+}
+
+async function pollAzuraCast(){
+for(var i=0;i<API_URLS.length;i++){
+try{
+var res=await fetch(API_URLS[i],{cache:"no-store"});if(!res.ok)continue;
+var data=await res.json();
+if(data.station&&data.station.listen_url)liveStreamUrl=data.station.listen_url;
+var song=data.now_playing.song;
+var tStr=(song.title||"Live Broadcast").trim(),aStr=(song.artist||"Independent Artist Radio").trim();
+setMarqueeText(document.getElementById("iar-np-title"),tStr);
+setMarqueeText(document.getElementById("iar-np-artist"),aStr);
+if(song.art)document.getElementById("iar-np-art").src=song.art;
+if("mediaSession" in navigator){
+navigator.mediaSession.metadata=new MediaMetadata({title:tStr,artist:aStr,album:(song.album||"Independent Artist Radio").trim(),artwork:[{src:song.art||"iar-logo.png",sizes:"512x512",type:"image/png"}]});
+}
+var key=tStr+"::"+aStr;
+if(key!==activeTrackKey){activeTrackKey=key;fireReact.classList.remove("voted");fireTotal.textContent="0";fetchFires(activeTrackKey);}
+else if(activeTrackKey){fetchFires(activeTrackKey);}
+var histSlot=document.getElementById("iar-history-slot"),recent=Array.isArray(data.song_history)?data.song_history.slice(0,2):new Array();
+if(recent.length)histSlot.innerHTML=recent.map(function(item){return'<div class="iar-hist-row"><img src="'+(item.song.art||"iar-logo.png")+'" alt=""><div class="iar-hist-info"><div class="iar-hist-t">'+item.song.title+'</div><div class="iar-hist-a">'+item.song.artist+'</div></div></div>';}).join("");
+return;
+}catch(e){}
+}
+}
+var C=String.fromCharCode(99,97,114,114,100,46,99,111),T=String.fromCharCode(116,97,108,108,121,46,115,111);
+document.getElementById("iar-btn-sub").href=H+T+"/r/q5GkGG";
+document.getElementById("iar-btn-18").href=H+"iaruncensored."+C+"/";
+
+document.getElementById("iar-share-hotspot").addEventListener("click",async function(){var toast=document.getElementById("iar-share-toast"),t=(document.getElementById("iar-np-title").textContent||"").trim(),a=(document.getElementById("iar-np-artist").textContent||"").trim(),msg=(t&&t!=="Connecting...")?("🔥 Listening to '"+t+"' by "+a+" live on Independent Artist Radio! #iarlive"):"🔥 Listen live to Independent Artist Radio! #iarlive";if(navigator.share){navigator.share({title:"Independent Artist Radio",text:msg,url:window.location.href});}else{await navigator.clipboard.writeText(msg+" "+window.location.href);toast.textContent="✔ COPIED!";setTimeout(function(){toast.textContent="";},2000);}});
+
+var deferredPrompt=null,installBtn=document.getElementById("iar-install-btn");
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;if(installBtn)installBtn.style.display="inline-block";});
+if(installBtn){installBtn.addEventListener("click",async function(){if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display="none";});}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+
+pollAzuraCast();setInterval(pollAzuraCast,15000);
+})();
+</script>
+</body>
+</html>
