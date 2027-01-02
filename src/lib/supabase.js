@@ -14,7 +14,7 @@ export async function fetchTrackFire(trackKey) {
   if (!trackKey) return { count: 0, voted: false };
   const lv = hasLocalVote(trackKey);
   try {
-    const altKey = trackKey.includes("::") ? trackKey.split("::").reverse().join("::") : trackKey; const filter = altKey !== trackKey ? `in.(${encodeURIComponent(trackKey)},${encodeURIComponent(altKey)})` : `eq.${encodeURIComponent(trackKey)}`; const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=${filter}&select=browser_id`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    const altKey = trackKey.includes("::") ? trackKey.split("::").reverse().join("::") : trackKey; const filter = altKey !== trackKey ? `in.(${encodeURIComponent(trackKey)},${encodeURIComponent(altKey)})` : `eq.${encodeURIComponent(trackKey)}`; const res = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?track_key=${filter}&select=browser_id`, { headers: { apikey: SUPABASE_KEY } });
     if (!res.ok) return { count: lv ? 1 : 0, voted: lv };
     const rows = await res.json();
     const rc = Array.isArray(rows) ? rows.length : 0;
@@ -39,7 +39,7 @@ export async function voteTrackFire(trackKey) {
 export async function fetchTickerFeed() {
   const parts = [];
   try {
-    const r1 = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?select=track_key`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    const r1 = await fetch(`${SUPABASE_URL}/rest/v1/iar_track_fire?select=track_key`, { headers: { apikey: SUPABASE_KEY } });
     if (r1.ok) {
       const rows = await r1.json();
       if (Array.isArray(rows) && rows.length) {
@@ -49,7 +49,7 @@ export async function fetchTickerFeed() {
         if (top) { const p = top.split("::"); parts.push(`👑 #1 LEADER: ${p[1] || ""} - ${p[0] || ""} (🔥 ${c[top]})`); }
       }
     }
-    const r2 = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts?select=message&order=created_at.desc&limit=5`, { cache: "no-store", headers: { apikey: SUPABASE_KEY } });
+    const r2 = await fetch(`${SUPABASE_URL}/rest/v1/iar_shoutouts?select=message&order=created_at.desc&limit=5`, { headers: { apikey: SUPABASE_KEY } });
     if (r2.ok) {
       const srows = await r2.json();
       if (Array.isArray(srows)) srows.forEach((s) => { if (s.message) parts.push(`💬 ${s.message.toUpperCase()}`); });

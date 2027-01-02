@@ -12,8 +12,8 @@ export function RadioProvider({ children }) {
   const [bassLevel, setBassLevel] = useState(0);
   const [spectrum, setSpectrum] = useState(() => Array(48).fill(6));
   const [nowPlaying, setNowPlaying] = useState({ songId: "", title: "Independent Artist Radio", artist: "24/7 Live Stage", art: "/iar-logo.png", history: [], nextTitle: "", elapsed: 0, duration: 0 });
-  useEffect(() => { const a = new Audio(); a.preload = "none"; a.volume = 0.25; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
-  useEffect(() => { if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, volume * volume)); }, [volume]);
+  useEffect(() => { const a = new Audio(); a.preload = "none"; a.volume = 0.5; audioRef.current = a; const p1 = () => setIsPlaying(true); const p2 = () => setIsPlaying(false); a.addEventListener("play", p1); a.addEventListener("pause", p2); return () => { a.pause(); a.removeEventListener("play", p1); a.removeEventListener("pause", p2); }; }, []);
+  useEffect(() => { if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, volume)); }, [volume]);
   useEffect(() => {
     let raf, t = 0;
     const tick = () => {
