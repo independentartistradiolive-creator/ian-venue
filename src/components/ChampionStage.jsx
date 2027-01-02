@@ -1,5 +1,4 @@
 import React from "react";
-import { Flame } from "lucide-react";
 
 const SLOTS = [
   { rank: 2, f: { top: "66.8%", left: "3.1%", width: "22.1%", height: "22.8%" }, b: { top: "91.6%", left: "10.3%", width: "12.0%", height: "3.4%" } },
@@ -40,8 +39,7 @@ export default function ChampionStage({ topFive = [], onSelectTrack }) {
           )}
         </button>
 
-        <div style={{ top: "53.5%", left: "22.3%", width: "12.0%", height: "3.7%" }} className="pointer-events-none absolute z-20 flex items-center justify-center gap-0.5 text-[10px] font-black text-orange-400 sm:text-xs">
-          <Flame className="h-3 w-3 shrink-0 fill-orange-500 text-amber-300" />
+        <div style={{ top: "53.5%", left: "21.0%", width: "10.0%", height: "3.7%" }} className="pointer-events-none absolute z-20 flex items-center justify-center text-[10px] font-black tracking-tight text-orange-400 sm:text-xs">
           <span className="truncate">{champ ? Number(champ.votes || 0).toLocaleString() : "0"}</span>
         </div>
 
@@ -69,8 +67,7 @@ export default function ChampionStage({ topFive = [], onSelectTrack }) {
                   <div className="flex h-full w-full items-center justify-center text-[8px] font-black text-white/45 sm:text-[10px]">#{rank} OPEN</div>
                 )}
               </button>
-              <div style={b} className="pointer-events-none absolute z-20 flex items-center justify-center gap-0.5 text-[9px] font-black text-orange-400 sm:text-[11px]">
-                <Flame className="h-2.5 w-2.5 shrink-0 fill-orange-500 text-amber-300" />
+              <div style={b} className="pointer-events-none absolute z-20 flex items-center justify-center text-[9px] font-black tracking-tight text-orange-400 sm:text-[11px]">
                 <span className="truncate">{t ? Number(t.votes || 0).toLocaleString() : "0"}</span>
               </div>
             </React.Fragment>
