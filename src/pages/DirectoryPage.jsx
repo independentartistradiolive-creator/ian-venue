@@ -218,26 +218,44 @@ export default function DirectoryPage() {
         </div>
       </section>
       {reqTrack && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border-2 border-amber-400/70 bg-[#090c14] p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <img src={reqTrack.art || "/iar-logo.png"} alt={reqTrack.title} className="h-16 w-16 rounded-2xl border border-amber-400/40 object-cover" />
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-orange-400">
-                    <Flame className="h-3 w-3 fill-orange-500" />
-                    <span>#{reqTrack.rank} CONTENDER • {reqTrack.votes} VOTES</span>
+        <div
+          onClick={() => setReqTrack(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-[#090c14] p-5 shadow-2xl sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <img
+                  src={reqTrack.art || "/iar-logo.png"}
+                  alt={reqTrack.title}
+                  className="h-14 w-14 shrink-0 rounded-2xl border border-amber-400/40 object-cover sm:h-16 sm:w-16"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="inline-flex max-w-full items-center gap-1 text-[10px] font-black uppercase tracking-widest text-orange-400">
+                    <Flame className="h-3 w-3 shrink-0 fill-orange-500" />
+                    <span className="truncate">#{reqTrack.rank} CONTENDER • {reqTrack.votes} VOTES</span>
                   </div>
-                  <h3 className="truncate text-lg font-black text-white">{reqTrack.title}</h3>
+                  <h3 className="truncate text-base font-black text-white sm:text-lg">{reqTrack.title}</h3>
                   <div className="truncate text-xs font-bold text-amber-300">{reqTrack.artist}</div>
                 </div>
               </div>
-              <button type="button" onClick={() => setReqTrack(null)} className="rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20">
+              <button
+                type="button"
+                onClick={() => setReqTrack(null)}
+                className="shrink-0 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {reqStatus && <div className="mt-4 rounded-xl border border-cyan-400/40 bg-cyan-950/30 p-3 text-center text-xs font-bold text-cyan-200">{reqStatus}</div>}
+            {reqStatus && (
+              <div className="mt-4 rounded-xl border border-cyan-400/40 bg-cyan-950/30 p-3 text-center text-xs font-bold text-cyan-200">
+                {reqStatus}
+              </div>
+            )}
 
             <div className="mt-5 flex flex-col gap-2">
               {reqTrack.requestUrl ? (
@@ -272,17 +290,31 @@ export default function DirectoryPage() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border-2 border-amber-400/60 bg-[#090c14] p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <img src={selected.img} alt={selected.name} className="h-16 w-16 rounded-2xl border border-amber-400/40 object-cover" />
-                <div>
-                  <h3 className="text-xl font-black text-white">{selected.name}</h3>
-                  {selected.tagline && <div className="text-xs font-bold text-amber-300">{selected.tagline}</div>}
+        <div
+          onClick={() => setSelected(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/60 bg-[#090c14] p-5 shadow-2xl sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <img
+                  src={selected.img}
+                  alt={selected.name}
+                  className="h-14 w-14 shrink-0 rounded-2xl border border-amber-400/40 object-cover sm:h-16 sm:w-16"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-lg font-black text-white sm:text-xl">{selected.name}</h3>
+                  {selected.tagline && <div className="truncate text-xs font-bold text-amber-300">{selected.tagline}</div>}
                 </div>
               </div>
-              <button type="button" onClick={() => setSelected(null)} className="rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20">
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="shrink-0 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
