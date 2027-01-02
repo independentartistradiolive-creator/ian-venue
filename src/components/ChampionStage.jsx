@@ -2,10 +2,10 @@ import React from "react";
 import { Flame } from "lucide-react";
 
 const SLOTS = [
-  { rank: 2, f: { top: "66.8%", left: "3.1%", width: "22.1%", height: "22.8%" }, b: { top: "90.6%", left: "10.3%", width: "12.0%", height: "3.4%" } },
-  { rank: 3, f: { top: "66.8%", left: "27.1%", width: "21.8%", height: "22.8%" }, b: { top: "90.6%", left: "34.3%", width: "12.0%", height: "3.4%" } },
-  { rank: 4, f: { top: "66.8%", left: "51.1%", width: "21.8%", height: "22.8%" }, b: { top: "90.6%", left: "58.3%", width: "12.0%", height: "3.4%" } },
-  { rank: 5, f: { top: "66.8%", left: "75.1%", width: "22.1%", height: "22.8%" }, b: { top: "90.6%", left: "82.3%", width: "12.0%", height: "3.4%" } },
+  { rank: 2, f: { top: "66.8%", left: "3.1%", width: "22.1%", height: "22.8%" }, b: { top: "91.6%", left: "10.3%", width: "12.0%", height: "3.4%" } },
+  { rank: 3, f: { top: "66.8%", left: "27.1%", width: "21.8%", height: "22.8%" }, b: { top: "91.6%", left: "34.3%", width: "12.0%", height: "3.4%" } },
+  { rank: 4, f: { top: "66.8%", left: "51.1%", width: "21.8%", height: "22.8%" }, b: { top: "91.6%", left: "58.3%", width: "12.0%", height: "3.4%" } },
+  { rank: 5, f: { top: "66.8%", left: "75.1%", width: "22.1%", height: "22.8%" }, b: { top: "91.6%", left: "82.3%", width: "12.0%", height: "3.4%" } },
 ];
 
 export default function ChampionStage({ topFive = [], onSelectTrack }) {
