@@ -18,7 +18,7 @@ export default function ChampionStage({ topFive = [], onSelectTrack }) {
         <button
           type="button"
           onClick={() => champ && onSelectTrack?.(champ)}
-          style={{ top: "23.2%", left: "30.8%", width: "38.4%", height: "33.4%" }}
+          style={{ top: "23.2%", left: "32.2%", width: "35.6%", height: "33.4%" }}
           className="group absolute z-10 flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-black/95 transition hover:scale-[1.015]"
         >
           {champ ? (
@@ -39,7 +39,7 @@ export default function ChampionStage({ topFive = [], onSelectTrack }) {
           )}
         </button>
 
-        <div style={{ top: "53.5%", left: "21.0%", width: "10.0%", height: "3.7%" }} className="pointer-events-none absolute z-20 flex items-center justify-center text-[10px] font-black tracking-tight text-orange-400 sm:text-xs">
+        <div style={{ top: "53.5%", left: "21.8%", width: "9.8%", height: "3.7%" }} className="pointer-events-none absolute z-20 flex items-center justify-center text-[10px] font-black tracking-tight text-orange-400 sm:text-xs">
           <span className="truncate">{champ ? Number(champ.votes || 0).toLocaleString() : "0"}</span>
         </div>
 
